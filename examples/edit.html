@@ -151,7 +151,7 @@
   $('form').addEventListener('reset', () => {
     parts = [...saved]
     drawParts()
-    for (const input of $('form').elements) if (input.matches('.ex-input')) { input.setCustomValidity(''); setError(input, '') }
+    for (const input of $('form').elements) if (input.matches('.ex-input')) setError(input, '')
     setDirty(false)
   })
   $('form').addEventListener('submit', (event) => {

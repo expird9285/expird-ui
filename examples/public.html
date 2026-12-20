@@ -16,7 +16,7 @@
   .range button:hover { background: color-mix(in srgb, var(--ex-text) 5%, transparent); }
   .range button[aria-pressed="true"] { background: color-mix(in srgb, var(--ex-text) 10%, transparent); font-weight: var(--ex-strong); }
   .range-track { position: relative; height: 10px; }
-  .range-track > i { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 5px; background: var(--ex-line-strong); }
+  .range-track > i { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 5px; background: var(--ex-line-strong); } /* ex-allow: 양끝이 둥근 범위 표시 */
   .range-track > i[data-prime] { width: 10px; margin-left: -5px; }
   .range button[aria-pressed="true"] .range-track > i { background: var(--ex-text); }
   .lens { color: var(--ex-text); background: none; aspect-ratio: auto; height: 132px; }

@@ -18,6 +18,7 @@
     "*.js",
     "fonts",
     "tools/check.mjs",
+    "tools/FLUENT-ICONS-LICENSE.txt",
     "skills"
   ],
   "scripts": {

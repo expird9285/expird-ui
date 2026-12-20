@@ -10,7 +10,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 ```
 
 - `data-variant`: 없음(기본), `primary`(한 화면에 하나), `quiet`(표와 목록 안), `danger`(위험한 동작을 여는 버튼), `danger-solid`(확인 창에서 확정하는 버튼)
-- 아이콘만 있으면 `data-icon-only`와 `aria-label`. 처리 중이면 `aria-busy="true"`(원이 돌고 눌리지 않는다).
+- 아이콘만 있으면 `data-icon-only`와 `aria-label`. 처리 중이면 `aria-busy="true"`(원이 돌고, 초점은 남은 채 click과 Enter 제출이 막힌다). `requestSubmit()`처럼 코드로 보내는 것은 막지 않으므로 서비스에서도 중복 요청을 막는다.
 - 아이콘: `<span class="ex-icon ex-icon-add" aria-hidden="true"></span>`. 이름은 `icons.css`에 있다.
 
 ## 2. 입력창, 3. 선택 상자
@@ -24,7 +24,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 ```
 
 - `input`, `textarea`, `select` 모두 `ex-input`. 여러 개는 `ex-form`으로 감싸면 두 열이 되고, `data-wide`인 칸은 한 줄을 다 쓴다.
-- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `import { setError } from 'expird-ui'` 후 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다.
+- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다. 불러오기: bundler는 `import { setError } from 'expird-ui'`, 정적 HTML은 `<script type="module">` 안에서 `import { setError } from 'https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.js'`.
 - 선택지가 5개 이하면 선택 상자 대신 라디오로 모두 보여 준다.
 
 ## 4. 체크·스위치
@@ -95,7 +95,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 </dialog>
 ```
 
-결과는 `close` event에서 `dialog.returnValue`로 읽는다. 다시 열기 전에 `returnValue = ''`로 비운다. React에서는 ref의 `showModal()`을 쓴다.
+결과는 `close` event에서 `dialog.returnValue`로 읽는다. 다시 열기 전에 `returnValue = ''`로 비운다. 입력창이 있는 대화상자에서는 Enter가 첫 제출 버튼을 누르므로 취소를 `<button type="button" data-close>`로 만든다. React에서는 ref의 `showModal()`을 쓴다.
 
 ## 11. 알림 문구
 
@@ -119,8 +119,8 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 ```
 
 - 표가 원본이다. 첫 열은 이름, 나머지 열이 선이다. 표를 바꾸면 다시 그린다. JavaScript가 없으면 표가 보인다.
-- 보이는 글자가 숫자로 읽히지 않으면(`1시간 5분`) `<td data-value="65">`로 값을 따로 준다. 빈 칸은 선이 끊긴다.
-- `type="line"`은 변화, `type="bar"`는 크기 비교. 선은 4개까지이고 넘으면 표만 보여 준다. 그때는 차트를 나눈다.
+- 보이는 글자가 숫자로 읽히지 않으면(`1시간 5분`) `<td data-value="65">`로 값을 따로 준다. 이때 값 상자에는 칸의 글자가 그대로 보인다. 빈 칸은 선이 끊긴다.
+- `type="line"`은 변화, `type="bar"`는 크기 비교. 선은 4개까지, 막대는 0 이상의 값이 든 열 하나만이다. 벗어나면 표만 보이므로 차트를 나눈다.
 - 세로축은 0부터 시작한다. 온도처럼 0이 기준이 아닌 값만 `zero="false"`.
 
 ## 14. 날짜 선택
@@ -132,7 +132,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 </div>
 ```
 
-값은 항상 `YYYY-MM-DD`. 직접 쓴 값은 `change` 때 형식을 맞추고, 틀리면 오류 문구를 보이고 form 제출을 막는다. `input`은 `type`을 비워 둔다(`type="date"`를 쓰면 브라우저 달력이 겹친다).
+값은 항상 `YYYY-MM-DD`. 직접 쓴 값은 `change` 때 형식을 맞추고, 틀리면 오류 문구를 보이고 제출 버튼으로 하는 form 제출을 막는다. 코드로 값을 바꾼 뒤 바로 확인하려면 `document.querySelector('ex-date').validate()`(올바르면 `true`). `input`은 `type`을 비워 둔다(`type="date"`를 쓰면 브라우저 달력이 겹친다).
 
 ## 15. 파일 업로드
 

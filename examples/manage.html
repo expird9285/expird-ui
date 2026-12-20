@@ -120,7 +120,7 @@
       <div class="ex-field"><label class="ex-label" for="n-due">반납일</label><ex-date><input class="ex-input" id="n-due" min="2026-12-20" max="2027-03-31" required></ex-date></div>
     </div>
     <div class="ex-actions">
-      <button class="ex-button" value="cancel" formnovalidate>취소</button>
+      <button class="ex-button" type="button" data-close>취소</button>
       <button class="ex-button" data-variant="primary" value="add">등록</button>
     </div>
   </form>
@@ -149,7 +149,7 @@
   let filter = '전체'
   let target = null
   const $ = (id) => document.getElementById(id)
-  const date = (day) => (day > 31 ? `1월 ${day - 31}일` : `12월 ${day}일`)
+  const date = (day) => new Date(Date.UTC(2026, 11, day)).toLocaleDateString('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric' })
 
   function stateOf(loan) {
     if (loan.to < TODAY) return { kind: 'error', icon: 'error-circle', text: `${TODAY - loan.to}일 연체` }
@@ -209,6 +209,13 @@
   }
 
   const say = (text) => { $('result').textContent = text }
+  /** 표를 다시 그리면 눌렀던 버튼이 사라지므로 같은 행이나 검색창으로 초점을 옮긴다. */
+  function redraw() {
+    draw()
+    const label = `${target.item} 메뉴`
+    const same = [...$('loans').querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label)
+    ;(same ?? $('q')).focus()
+  }
   $('q').addEventListener('input', draw)
   $('filter').addEventListener('click', (event) => {
     const button = event.target.closest('button')
@@ -221,25 +228,25 @@
   $('clear').addEventListener('click', () => { $('q').value = ''; $('filter').firstElementChild.click() })
   $('row-menu').addEventListener('click', (event) => {
     const act = event.target.dataset.act
-    if (act === 'extend') { target.to += 7; say(`${target.item}의 반납일을 ${date(target.to)}로 바꿨습니다.`) }
-    if (act === 'return') { loans = loans.filter((l) => l !== target); say(`${target.item}을 반납 처리했습니다.`) }
+    if (act === 'extend') { target.to += 7; redraw(); say(`${target.item}의 반납일을 ${date(target.to)}로 바꿨습니다.`) }
+    if (act === 'return') { loans = loans.filter((l) => l !== target); redraw(); say(`반납 처리했습니다: ${target.item}`) }
     if (act === 'delete') { $('remove-title').textContent = `${target.item} 대여 기록을 삭제할까요?`; $('remove').returnValue = ''; $('remove').showModal() }
-    draw()
   })
   $('remove').addEventListener('close', () => {
     if ($('remove').returnValue !== 'delete') return
     loans = loans.filter((l) => l !== target)
+    redraw()
     say(`${target.item} 대여 기록을 삭제했습니다.`)
-    draw()
   })
   $('new').addEventListener('close', () => {
-    if ($('new').returnValue === 'add') {
+    const added = $('new').returnValue === 'add'
+    $('new').returnValue = ''
+    if (added) {
       const due = Math.round((Date.parse($('n-due').value) - Date.parse('2026-11-30')) / 864e5)
       loans = [{ item: $('n-item').value, who: $('n-who').value, from: TODAY, to: due }, ...loans]
       say(`${$('n-item').value} 대여를 등록했습니다.`)
       draw()
     }
-    $('new').returnValue = ''
     $('new-form').reset()
   })
   draw()
