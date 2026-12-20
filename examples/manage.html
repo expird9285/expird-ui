@@ -9,7 +9,7 @@
 <style>
   /* 이 서비스의 개성 있는 요소: 대여 기간을 날짜 축 위에 그린 띠 */
   .span { position: relative; display: block; width: 100%; min-width: 180px; height: 20px; }
-  .span > i { position: absolute; top: 7px; height: 6px; border-radius: 3px; background: var(--ex-line-strong); left: calc(var(--from) / 28 * 100%); width: calc((var(--to) - var(--from)) / 28 * 100%); }
+  .span > i { position: absolute; top: 7px; height: 6px; border-radius: 3px; background: var(--ex-line-strong); left: calc(var(--from) / 28 * 100%); width: calc((var(--to) - var(--from)) / 28 * 100%); } /* ex-allow: 양끝이 둥근 기간 표시 */
   .span[data-late] > i { background: var(--ex-bad); }
   .span::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(19 / 28 * 100%); width: 1px; background: var(--ex-text); }
   .span-head { position: relative; display: block; min-width: 180px; }
@@ -148,6 +148,7 @@
   ]
   let filter = '전체'
   let target = null
+  const menus = new Map()
   const $ = (id) => document.getElementById(id)
   const date = (day) => new Date(Date.UTC(2026, 11, day)).toLocaleDateString('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric' })
 
@@ -161,6 +162,7 @@
     const word = $('q').value.trim()
     const shown = loans.filter((l) => (l.item + l.who).includes(word) && (filter === '전체' || (filter === '연체') === (l.to < TODAY)))
     const body = $('loans').tBodies[0]
+    menus.clear()
     body.replaceChildren(...shown.map((loan) => {
       const row = document.createElement('tr')
       const state = stateOf(loan)
@@ -199,6 +201,7 @@
       more.setAttribute('popovertarget', 'row-menu')
       more.innerHTML = '<span class="ex-icon ex-icon-more-horizontal" aria-hidden="true"></span>'
       more.addEventListener('click', () => { target = loan })
+      menus.set(loan, more)
       const cell = row.insertCell()
       cell.dataset.num = ''
       cell.append(more)
@@ -212,9 +215,7 @@
   /** 표를 다시 그리면 눌렀던 버튼이 사라지므로 같은 행이나 검색창으로 초점을 옮긴다. */
   function redraw() {
     draw()
-    const label = `${target.item} 메뉴`
-    const same = [...$('loans').querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label)
-    ;(same ?? $('q')).focus()
+    ;(menus.get(target) ?? $('q')).focus()
   }
   $('q').addEventListener('input', draw)
   $('filter').addEventListener('click', (event) => {

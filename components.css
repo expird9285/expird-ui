@@ -271,7 +271,7 @@ select.ex-input option { background: var(--ex-overlay); color: var(--ex-text); }
 .ex-blank > p { max-width: 40em; margin: 0; }
 .ex-blank[data-kind="error"] > p:first-child { color: var(--ex-bad); }
 .ex-loading { display: flex; align-items: center; gap: 8px; margin: 0; padding: 24px 12px; color: var(--ex-dim); }
-.ex-progress { appearance: none; display: block; width: 100%; height: 4px; border: 0; border-radius: 2px; background: var(--ex-selected); overflow: hidden; }
+.ex-progress { appearance: none; display: block; width: 100%; height: 4px; border: 0; border-radius: var(--ex-radius); background: var(--ex-selected); overflow: hidden; }
 .ex-progress::-webkit-progress-bar { background: var(--ex-selected); }
 .ex-progress::-webkit-progress-value { background: var(--ex-text); }
 .ex-progress::-moz-progress-bar { background: var(--ex-text); }
@@ -310,7 +310,7 @@ ex-chart:is([data-view="table"], [data-table-only]) > .ex-chart-plot { display: 
 .ex-chart-bars { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 8px 12px; align-items: center; margin: 0; font: var(--ex-text-14); }
 .ex-chart-bars dt { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-chart-bars dd { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding-right: var(--ex-value, 6em); font: var(--ex-text-13); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ex-chart-bars dd > i { flex: none; width: calc(var(--ex-part) * 100%); min-width: 2px; height: 8px; border-radius: 0 2px 2px 0; background: var(--ex-text); }
+.ex-chart-bars dd > i { flex: none; width: calc(var(--ex-part) * 100%); min-width: 2px; height: 8px; border-radius: 0 var(--ex-radius) var(--ex-radius) 0; background: var(--ex-text); }
 
 /* ---------- 14. 날짜 선택 ---------- */
 

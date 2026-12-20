@@ -45,7 +45,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 </div>
 ```
 
-- 선택 배경은 저절로 따라 움직인다. 좌우 화살표 이동도 들어 있다(이동하면 바로 click을 보낸다).
+- 선택 배경은 저절로 따라 움직인다(CSS anchor를 모르는 브라우저에서는 바로 바뀐다). 좌우 화살표 이동도 들어 있다(이동하면 바로 click을 보낸다).
 - `data-auto`를 붙이면 `aria-controls`가 가리키는 영역까지 바꿔 준다. React에서는 붙이지 말고 상태로 바꾼다.
 - 목록을 거르는 단추 묶음은 `role="group"`과 `aria-current="true"`로 같은 모양을 쓴다.
 
@@ -132,7 +132,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 </div>
 ```
 
-값은 항상 `YYYY-MM-DD`. 직접 쓴 값은 `change` 때 형식을 맞추고, 틀리면 오류 문구를 보이고 제출 버튼으로 하는 form 제출을 막는다. 코드로 값을 바꾼 뒤 바로 확인하려면 `document.querySelector('ex-date').validate()`(올바르면 `true`). `input`은 `type`을 비워 둔다(`type="date"`를 쓰면 브라우저 달력이 겹친다).
+값은 항상 `YYYY-MM-DD`. 직접 쓴 값은 `change` 때 형식을 맞추고, 틀리면 오류 문구를 보이고 제출 버튼으로 하는 form 제출을 막는다. 코드로 값을 바꾼 뒤 바로 확인하려면 `document.querySelector('ex-date').validate()`(올바르면 `true`). 예약이 찼다는 것처럼 서비스가 `setCustomValidity`와 `setError`로 건 오류는 지우지 않으므로 서비스가 지운다. `input`은 `type`을 비워 둔다(`type="date"`를 쓰면 브라우저 달력이 겹친다).
 
 ## 15. 파일 업로드
 

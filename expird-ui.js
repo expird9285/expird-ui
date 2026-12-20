@@ -121,7 +121,11 @@ new MutationObserver((records) => {
   for (const { type, target, addedNodes } of records) {
     if (type === 'attributes') {
       if (target.matches(current)) reveal(target)
-    } else for (const node of addedNodes) if (node instanceof Element) revealIn(node)
+    } else for (const node of addedNodes) {
+      if (!(node instanceof Element)) continue
+      if (node.matches(current)) reveal(node)
+      revealIn(node)
+    }
   }
 }).observe(document.documentElement, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected'] })
 window.addEventListener('resize', () => revealIn(document))
@@ -264,7 +268,8 @@ class ExChart extends HTMLElement {
     const ticks = niceTicks(Math.min(...all), Math.max(...all))
     const [low, high] = [ticks[0], ticks.at(-1)]
     const compact = Math.max(Math.abs(low), Math.abs(high)) >= 10000 && ticks[1] - ticks[0] >= 100
-    const tickText = (v) => (compact ? compactText : numberText).format(v)
+    const tiny = ticks[1] - ticks[0] < 1e-9
+    const tickText = (v) => (tiny ? String(v) : (compact ? compactText : numberText).format(v))
     const canvas = document.createElement('canvas').getContext('2d')
     canvas.font = `500 12px ${getComputedStyle(this).fontFamily}`
     const textWidth = (text) => canvas.measureText(text).width
@@ -385,6 +390,7 @@ function todayIso() {
 class InputHost extends HTMLElement {
   #watch
   #bound
+  #last
   #parts = []
   input = null
 
@@ -414,7 +420,9 @@ class InputHost extends HTMLElement {
     if (input === this.input && this.#parts.every((p) => p.parentNode === this)) return
     this.#release()
     if (!input) return
-    this.input = input
+    // 다른 input으로 바뀌었으면 앞의 input에 대한 오류를 지운다.
+    if (this.#last && this.#last !== input) this.querySelector(':scope > .ex-error[data-ex-error]')?.remove()
+    this.input = this.#last = input
     this.#bound = new AbortController()
     const { signal } = this.#bound
     this.#parts = this.setup(signal)
@@ -426,6 +434,7 @@ class InputHost extends HTMLElement {
     this.sync()
   }
 
+  /** 지금 조작할 수 없는지. fieldset으로 막힌 경우도 포함한다. */
   get locked() {
     return !this.input || this.input.matches(':disabled') || this.input.readOnly
   }
@@ -437,6 +446,8 @@ class ExDate extends InputHost {
   #button
   #pop
   #focus
+  #message = ''
+  #shown = false
   #follow = () => place(this.#pop, this.input)
 
   setup(signal) {
@@ -481,26 +492,40 @@ class ExDate extends InputHost {
 
   /** input의 상태가 바뀌었을 때 맞춘다. 입력하는 중에는 오류를 보이지 않는다. */
   sync() {
-    this.#button.disabled = this.locked
+    // fieldset이 막은 것은 버튼에도 저절로 적용되므로 input 자신의 상태만 옮긴다.
+    this.#button.disabled = this.input.disabled || this.input.readOnly
     if (this.locked && this.#pop.matches(':popover-open')) this.#pop.hidePopover()
-    if (document.activeElement !== this.input) this.validate()
+    this.#judge(document.activeElement !== this.input)
   }
 
-  afterReset() { this.validate() }
+  afterReset() {
+    this.input.setCustomValidity('')
+    setError(this.input, '')
+    this.#judge(true)
+  }
 
-  /** 지금 값을 확인하고 오류 문구를 맞춘다. 올바르면 true. */
+  /** 지금 값을 확인하고 오류 문구를 맞춘다. 서비스가 건 오류까지 포함해 올바르면 true. */
   validate() {
+    if (!this.input) return true
+    this.#judge(true)
+    return this.input.validity.valid
+  }
+
+  /** 날짜가 잘못되었으면 오류를 걸고, 여기서 건 오류만 지운다. */
+  #judge(show) {
     const { input } = this
-    if (!input) return true
     const text = input.value.trim()
     const iso = parseDate(text)
     const message = !text ? ''
       : !iso ? '날짜를 2026-01-31 형식으로 입력하세요.'
         : input.min && iso < input.min ? `${input.min}부터 입력할 수 있습니다.`
           : input.max && iso > input.max ? `${input.max}까지 입력할 수 있습니다.` : ''
-    input.setCustomValidity(message)
-    setError(input, message)
-    return !message
+    if (message || this.#message) input.setCustomValidity(message)
+    if (show && (message || this.#shown)) {
+      setError(input, message)
+      this.#shown = Boolean(message)
+    }
+    this.#message = message
   }
 
   #clamp(iso) {
@@ -632,9 +657,11 @@ class ExUpload extends InputHost {
 
   /** 선택한 파일과 오류 문구를 지운다. 업로드를 마친 뒤 부른다. */
   clear() {
-    if (!this.input) return
-    this.input.value = ''
-    this.afterReset()
+    const input = this.querySelector(ExUpload.selector)
+    if (!input) return
+    input.value = ''
+    setError(input, '')
+    if (this.input) this.#draw()
   }
 
   #leave() {
@@ -668,7 +695,7 @@ class ExUpload extends InputHost {
     const files = [...input.files]
     this.#list.hidden = !files.length || this.hasAttribute('no-list')
     this.#list.replaceChildren(...files.map((file) => {
-      const remove = el('button', { type: 'button', class: 'ex-button', 'data-variant': 'quiet', 'data-icon-only': '', 'aria-label': `${file.name} 빼기`, disabled: this.locked }, icon('dismiss'))
+      const remove = el('button', { type: 'button', class: 'ex-button', 'data-variant': 'quiet', 'data-icon-only': '', 'aria-label': `${file.name} 빼기`, disabled: input.disabled }, icon('dismiss'))
       remove.addEventListener('click', () => {
         if (this.locked) return
         this.#put([...input.files].filter((f) => f !== file))
