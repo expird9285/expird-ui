@@ -1,4 +1,4 @@
-// expird-ui 0.1.0 — https://github.com/expird9285/expird-ui
+// expird-ui 0.2.0 — https://github.com/expird9285/expird-ui
 // 불러오기만 하면 동작한다. 차트·날짜 선택·파일 업로드, 그리고 탭·메뉴·대화상자의 조작을 맡는다.
 import { accepts, addDays, addMonths, daysInMonth, fileSize, niceTicks, parseDate, parseNumber, weekday } from './logic.js'
 

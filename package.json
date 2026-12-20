@@ -1,6 +1,6 @@
 {
   "name": "expird-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "흑백을 기본으로 하는 조밀한 웹 디자인 시스템",
   "type": "module",
   "license": "MIT",

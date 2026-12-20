@@ -15,15 +15,15 @@ description: expird-ui, the user's own design system (monochrome, dense, Wanted 
 1. **연결한다.** 서비스에 expird-ui가 있으면 그 버전을 쓴다. 없으면 아래 중 하나로 넣고 `<body class="ex">`로 시작한다.
    - 정적 HTML:
      ```html
-     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.css">
-     <script type="module" src="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.js"></script>
+     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.css">
+     <script type="module" src="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.js"></script>
      ```
-   - bundler: `npm i github:expird9285/expird-ui#v0.1.0` 후 `import 'expird-ui/expird-ui.css'`, `import 'expird-ui'`
+   - bundler: `npm i github:expird9285/expird-ui#v0.2.0` 후 `import 'expird-ui/expird-ui.css'`, `import 'expird-ui'`
    - CSP가 있으면 정적 HTML은 `style-src`·`font-src`·`script-src`에 `https://cdn.jsdelivr.net`을, 두 방법 모두 `img-src`에 `data:`를 허용해야 한다(아이콘).
 2. **화면의 일을 한 문장으로 정한다.** 관리·편집이면 도구 화면, 소개·전시면 공개 화면이다. 아래 표의 틀을 쓴다.
 3. **[components.md](components.md)를 읽고** 있는 부품으로 짠다. 서비스 CSS에는 배치와 개성 있는 요소만 남기고, 값은 모두 `--ex-` token으로 쓴다.
 4. **문구를 쓴다.** 화면에 보이는 모든 글자를 아래 "문구"에 맞춘다.
-5. **검사한다.** `npx github:expird9285/expird-ui#v0.1.0 <src 폴더>`가 통과하고, 실제 브라우저에서 light·dark, 너비 390px, Tab 키만으로 하는 조작, 빈 화면·로딩·오류 상태를 모두 본 뒤에 끝난 것으로 한다.
+5. **검사한다.** `npx github:expird9285/expird-ui#v0.2.0 <src 폴더>`가 통과하고, 실제 브라우저에서 light·dark, 너비 390px, Tab 키만으로 하는 조작, 빈 화면·로딩·오류 상태를 모두 본 뒤에 끝난 것으로 한다.
 
 | | 도구 화면 | 공개 화면 |
 |---|---|---|
@@ -81,4 +81,4 @@ description: expird-ui, the user's own design system (monochrome, dense, Wanted 
 
 ## 디자인 시스템을 고칠 때
 
-저장소에서 고치고 `npm test`와 `npm run check`를 통과시킨다. 버전은 `package.json`, `expird-ui.css`, `expird-ui.js`, `README.md`, `index.html`, 이 파일에 함께 적혀 있고 테스트가 서로 같은지 확인한다. 배포는 `v0.1.0` 같은 tag이며, push와 tag는 사용자가 요청할 때 한다.
+저장소에서 고치고 `npm test`와 `npm run check`를 통과시킨다. 버전은 `package.json`, `expird-ui.css`, `expird-ui.js`, `README.md`, `index.html`, 이 파일에 함께 적혀 있고 테스트가 서로 같은지 확인한다. 배포는 `v0.2.0` 같은 tag이며, push와 tag는 사용자가 요청할 때 한다.

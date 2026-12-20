@@ -7,15 +7,15 @@
 정적 HTML:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.js"></script>
 <body class="ex">
 ```
 
 Vite 같은 bundler:
 
 ```sh
-npm i github:expird9285/expird-ui#v0.1.0
+npm i github:expird9285/expird-ui#v0.2.0
 ```
 
 ```js
@@ -38,7 +38,7 @@ import 'expird-ui'
 ## 규칙 검사
 
 ```sh
-npx github:expird9285/expird-ui#v0.1.0 src
+npx github:expird9285/expird-ui#v0.2.0 src
 ```
 
 ## 개발

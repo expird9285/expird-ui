@@ -24,7 +24,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 ```
 
 - `input`, `textarea`, `select` 모두 `ex-input`. 여러 개는 `ex-form`으로 감싸면 두 열이 되고, `data-wide`인 칸은 한 줄을 다 쓴다.
-- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다. 불러오기: bundler는 `import { setError } from 'expird-ui'`, 정적 HTML은 `<script type="module">` 안에서 `import { setError } from 'https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.js'`.
+- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다. 불러오기: bundler는 `import { setError } from 'expird-ui'`, 정적 HTML은 `<script type="module">` 안에서 `import { setError } from 'https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.js'`.
 - 선택지가 5개 이하면 선택 상자 대신 라디오로 모두 보여 준다.
 
 ## 4. 체크·스위치
