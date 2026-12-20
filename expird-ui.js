@@ -571,6 +571,8 @@ class ExUpload extends HTMLElement {
     })
     if (errors.length) this.#put(good)
     setError(this.#input, errors.join(' '))
+    // 맞지 않는 파일은 이미 뺐으므로 남은 값은 올바르다.
+    this.#input.removeAttribute('aria-invalid')
     this.#draw()
   }
 
