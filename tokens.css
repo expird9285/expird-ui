@@ -1,0 +1,73 @@
+/* expird-ui token. 서비스의 CSS는 이 값만 쓴다.
+   theme는 기기 설정을 따르고, data-theme="light|dark"로 고정할 수 있다. */
+
+:root {
+  color-scheme: light dark;
+
+  /* 층: 바닥 → 입력창 → 떠 있는 것 */
+  --ex-bg: light-dark(#f7f7f8, #0a0a0b);
+  --ex-surface: light-dark(#ffffff, #131315);
+  --ex-overlay: light-dark(#ffffff, #1c1c1f);
+  --ex-hover: light-dark(#ededef, #1a1a1d);
+  --ex-selected: light-dark(#e1e1e4, #29292d);
+
+  --ex-text: light-dark(#18181a, #f2f2f3);
+  --ex-dim: light-dark(#5c5c62, #a8a8ae);
+  --ex-line: light-dark(#dfdfe2, #27272a);
+  --ex-line-strong: light-dark(#85858c, #77777e);
+
+  /* 유일한 색. 오류와 되돌릴 수 없는 동작에만 쓴다. */
+  --ex-bad: light-dark(#b3261e, #ff9b94);
+  --ex-bad-fill: light-dark(#b3261e, #c4362d);
+  --ex-on-bad: #ffffff;
+
+  /* 떠 있는 것(대화상자, 메뉴, 달력)에만 쓴다. */
+  --ex-backdrop: #00000080;
+  --ex-shadow: 0 0 2px light-dark(#0000001f, #00000066), 0 8px 16px light-dark(#00000024, #00000080);
+
+  /* 글자: 6단계가 전부다. */
+  --ex-font: "Wanted Sans Variable", "Segoe UI", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ex-mono: ui-monospace, "Cascadia Mono", "D2Coding", Consolas, monospace;
+  --ex-text-12: 0.75rem/1rem var(--ex-font);
+  --ex-text-13: 0.8125rem/1.25rem var(--ex-font);
+  --ex-text-14: 0.875rem/1.25rem var(--ex-font);
+  --ex-text-16: 1rem/1.5rem var(--ex-font);
+  --ex-text-20: 1.25rem/1.75rem var(--ex-font);
+  --ex-text-28: 1.75rem/2.25rem var(--ex-font);
+  --ex-regular: 400;
+  --ex-medium: 500;
+  --ex-strong: 600;
+
+  --ex-2: 2px;
+  --ex-4: 4px;
+  --ex-8: 8px;
+  --ex-12: 12px;
+  --ex-16: 16px;
+  --ex-20: 20px;
+  --ex-24: 24px;
+  --ex-32: 32px;
+  --ex-48: 48px;
+
+  --ex-radius: 4px;
+
+  /* 밀도: 기본은 촘촘함(32px). data-density="regular"면 보통(40px). */
+  --ex-control: 32px;
+
+  /* 움직임: 조작에 대한 반응에만 쓴다. */
+  --ex-fast: 0.15s;
+  --ex-move: 0.2s;
+  --ex-ease: cubic-bezier(0, 0, 0, 1);
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-density="compact"] { --ex-control: 32px; }
+[data-density="regular"] { --ex-control: 40px; }
+
+@media (pointer: coarse) {
+  :root, [data-density] { --ex-control: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ex-fast: 0s; --ex-move: 0s; }
+}

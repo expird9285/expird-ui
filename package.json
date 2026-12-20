@@ -1,0 +1,28 @@
+{
+  "name": "expird-ui",
+  "version": "0.1.0",
+  "description": "흑백을 기본으로 하는 조밀한 웹 디자인 시스템",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:expird9285/expird-ui",
+  "exports": {
+    ".": "./expird-ui.js",
+    "./expird-ui.css": "./expird-ui.css",
+    "./logic.js": "./logic.js"
+  },
+  "bin": {
+    "expird-ui": "tools/check.mjs"
+  },
+  "files": [
+    "*.css",
+    "*.js",
+    "fonts",
+    "tools/check.mjs",
+    "skills"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node tools/check.mjs index.html examples components.css",
+    "icons": "node tools/build-icons.mjs"
+  }
+}

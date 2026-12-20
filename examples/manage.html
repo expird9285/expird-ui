@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대여 - 장비 보관함</title>
+<link rel="stylesheet" href="../expird-ui.css">
+<script type="module" src="../expird-ui.js"></script>
+<style>
+  /* 이 서비스의 개성 있는 요소: 대여 기간을 날짜 축 위에 그린 띠 */
+  .span { position: relative; display: block; width: 100%; min-width: 180px; height: 20px; }
+  .span > i { position: absolute; top: 7px; height: 6px; border-radius: 3px; background: var(--ex-line-strong); left: calc(var(--from) / 28 * 100%); width: calc((var(--to) - var(--from)) / 28 * 100%); }
+  .span[data-late] > i { background: var(--ex-bad); }
+  .span::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(19 / 28 * 100%); width: 1px; background: var(--ex-text); }
+  .span-head { position: relative; display: block; min-width: 180px; }
+  .span-head > span { position: absolute; left: calc(19 / 28 * 100%); transform: translateX(-50%); color: var(--ex-text); }
+  .late { color: var(--ex-bad); }
+</style>
+</head>
+<body class="ex">
+<div class="ex-app">
+  <div class="ex-side">
+    <a class="ex-brand" href="../index.html">장비 보관함</a>
+    <nav class="ex-nav" aria-label="주 메뉴">
+      <a href="./manage.html" aria-current="page"><span class="ex-icon ex-icon-clipboard" aria-hidden="true"></span>대여<span class="ex-count" aria-label="확인할 대여 2건">2</span></a>
+      <a href="./edit.html"><span class="ex-icon ex-icon-archive" aria-hidden="true"></span>장비</a>
+      <a href="./public.html"><span class="ex-icon ex-icon-globe" aria-hidden="true"></span>공개 화면</a>
+    </nav>
+  </div>
+
+  <main class="ex-main">
+    <header class="ex-head">
+      <div>
+        <h1 class="ex-title">대여</h1>
+        <p>6건 중 1건이 연체되었습니다.</p>
+      </div>
+      <button class="ex-button" data-variant="primary" data-open="new"><span class="ex-icon ex-icon-add" aria-hidden="true"></span>대여 등록</button>
+    </header>
+
+    <div class="ex-toolbar">
+      <label class="ex-sr" for="q">대여 검색</label>
+      <input class="ex-input" id="q" type="search" placeholder="장비나 이름">
+      <div class="ex-tabs" role="group" aria-label="상태" id="filter">
+        <button aria-current="true">전체</button>
+        <button>대여 중</button>
+        <button>연체</button>
+      </div>
+    </div>
+
+    <div class="ex-table-wrap">
+      <table class="ex-table" id="loans">
+        <thead>
+          <tr>
+            <th scope="col">장비</th>
+            <th scope="col">빌린 사람</th>
+            <th scope="col"><span class="span-head">12월 1일<span>오늘</span></span></th>
+            <th scope="col">반납일</th>
+            <th scope="col">상태</th>
+            <th scope="col"><span class="ex-sr">동작</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="ex-blank" id="none" hidden><p>조건에 맞는 대여가 없습니다.</p><button class="ex-button" id="clear">조건 지우기</button></div>
+    <p class="ex-message" role="status" id="result"></p>
+
+    <section class="ex-section">
+      <div class="ex-head">
+        <div>
+          <h2 class="ex-heading">월별 대여 횟수</h2>
+          <p>올해는 작년 같은 기간보다 38회 많습니다.</p>
+        </div>
+      </div>
+      <ex-chart type="line" label="월별 대여 횟수" unit="회" height="180">
+        <table class="ex-table">
+          <thead><tr><th>월</th><th data-num>올해</th><th data-num>작년</th></tr></thead>
+          <tbody>
+            <tr><th>7월</th><td data-num>14</td><td data-num>11</td></tr>
+            <tr><th>8월</th><td data-num>19</td><td data-num>16</td></tr>
+            <tr><th>9월</th><td data-num>17</td><td data-num>9</td></tr>
+            <tr><th>10월</th><td data-num>26</td><td data-num>18</td></tr>
+            <tr><th>11월</th><td data-num>22</td><td data-num>15</td></tr>
+            <tr><th>12월</th><td data-num>24</td><td data-num>15</td></tr>
+          </tbody>
+        </table>
+      </ex-chart>
+    </section>
+
+    <section class="ex-section">
+      <h2 class="ex-heading">많이 빌린 장비</h2>
+      <ex-chart type="bar" label="많이 빌린 장비" unit="회">
+        <table class="ex-table">
+          <thead><tr><th>장비</th><th data-num>횟수</th></tr></thead>
+          <tbody>
+            <tr><th>맨프로토 055 삼각대</th><td data-num>41</td></tr>
+            <tr><th>소니 A7 IV</th><td data-num>33</td></tr>
+            <tr><th>FE 24-70mm F2.8</th><td data-num>27</td></tr>
+            <tr><th>로데 NTG5</th><td data-num>12</td></tr>
+          </tbody>
+        </table>
+      </ex-chart>
+    </section>
+  </main>
+</div>
+
+<div class="ex-menu" id="row-menu" popover>
+  <button data-act="extend">7일 연장</button>
+  <button data-act="return">반납 처리</button>
+  <hr>
+  <button data-act="delete" data-variant="danger">기록 삭제</button>
+</div>
+
+<dialog class="ex-dialog" id="new" aria-labelledby="new-title">
+  <h2 class="ex-heading" id="new-title">대여 등록</h2>
+  <form method="dialog" id="new-form">
+    <div class="ex-form" style="margin-top: 16px">
+      <div class="ex-field" data-wide><label class="ex-label" for="n-item">장비</label><input class="ex-input" id="n-item" required></div>
+      <div class="ex-field"><label class="ex-label" for="n-who">빌리는 사람</label><input class="ex-input" id="n-who" required></div>
+      <div class="ex-field"><label class="ex-label" for="n-due">반납일</label><ex-date><input class="ex-input" id="n-due" min="2026-12-20" max="2027-03-31" required></ex-date></div>
+    </div>
+    <div class="ex-actions">
+      <button class="ex-button" value="cancel" formnovalidate>취소</button>
+      <button class="ex-button" data-variant="primary" value="add">등록</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="ex-dialog" id="remove" aria-labelledby="remove-title">
+  <h2 class="ex-heading" id="remove-title"></h2>
+  <p>삭제한 기록은 되돌릴 수 없습니다.</p>
+  <form method="dialog" class="ex-actions">
+    <button class="ex-button" autofocus>취소</button>
+    <button class="ex-button" data-variant="danger-solid" value="delete">삭제</button>
+  </form>
+</dialog>
+
+<script type="module">
+  // 예시용 자료. 날짜는 2026년 12월 1일을 1로 센다. 오늘은 20일.
+  const TODAY = 20
+  let loans = [
+    { item: '소니 A7 IV', who: '김서연', from: 12, to: 18 },
+    { item: '맨프로토 055 삼각대', who: '박도윤', from: 15, to: 20 },
+    { item: 'FE 24-70mm F2.8', who: '이하준', from: 18, to: 22 },
+    { item: '로데 NTG5', who: '정우진', from: 19, to: 24 },
+    { item: '어퓨처 120D 조명', who: '최지우', from: 16, to: 26 },
+    { item: 'FE 85mm F1.8', who: '한지민', from: 20, to: 27 },
+  ]
+  let filter = '전체'
+  let target = null
+  const $ = (id) => document.getElementById(id)
+  const date = (day) => (day > 31 ? `1월 ${day - 31}일` : `12월 ${day}일`)
+
+  function stateOf(loan) {
+    if (loan.to < TODAY) return { kind: 'error', icon: 'error-circle', text: `${TODAY - loan.to}일 연체` }
+    if (loan.to === TODAY) return { kind: 'warn', icon: 'clock', text: '오늘 반납' }
+    return { text: `${loan.to - TODAY}일 남음` }
+  }
+
+  function draw() {
+    const word = $('q').value.trim()
+    const shown = loans.filter((l) => (l.item + l.who).includes(word) && (filter === '전체' || (filter === '연체') === (l.to < TODAY)))
+    const body = $('loans').tBodies[0]
+    body.replaceChildren(...shown.map((loan) => {
+      const row = document.createElement('tr')
+      const state = stateOf(loan)
+      const name = document.createElement('th')
+      name.scope = 'row'
+      name.textContent = loan.item
+      row.append(name)
+      row.insertCell().textContent = loan.who
+      const span = document.createElement('span')
+      span.className = 'span'
+      span.toggleAttribute('data-late', state.kind === 'error')
+      const bar = document.createElement('i')
+      bar.style.setProperty('--from', loan.from - 1)
+      bar.style.setProperty('--to', Math.min(28, loan.to))
+      span.append(bar)
+      row.insertCell().append(span)
+      const due = row.insertCell()
+      due.className = 'ex-num'
+      due.textContent = date(loan.to)
+      const mark = document.createElement('span')
+      mark.className = 'ex-state'
+      if (state.kind) {
+        mark.dataset.kind = state.kind
+        const icon = document.createElement('span')
+        icon.className = `ex-icon ex-icon-${state.icon}`
+        icon.ariaHidden = 'true'
+        mark.append(icon)
+      }
+      mark.append(state.text)
+      row.insertCell().append(mark)
+      const more = document.createElement('button')
+      more.className = 'ex-button'
+      more.dataset.variant = 'quiet'
+      more.dataset.iconOnly = ''
+      more.setAttribute('aria-label', `${loan.item} 메뉴`)
+      more.setAttribute('popovertarget', 'row-menu')
+      more.innerHTML = '<span class="ex-icon ex-icon-more-horizontal" aria-hidden="true"></span>'
+      more.addEventListener('click', () => { target = loan })
+      const cell = row.insertCell()
+      cell.dataset.num = ''
+      cell.append(more)
+      return row
+    }))
+    $('loans').hidden = !shown.length
+    $('none').hidden = Boolean(shown.length)
+  }
+
+  const say = (text) => { $('result').textContent = text }
+  $('q').addEventListener('input', draw)
+  $('filter').addEventListener('click', (event) => {
+    const button = event.target.closest('button')
+    if (!button) return
+    for (const other of event.currentTarget.children) other.removeAttribute('aria-current')
+    button.setAttribute('aria-current', 'true')
+    filter = button.textContent
+    draw()
+  })
+  $('clear').addEventListener('click', () => { $('q').value = ''; $('filter').firstElementChild.click() })
+  $('row-menu').addEventListener('click', (event) => {
+    const act = event.target.dataset.act
+    if (act === 'extend') { target.to += 7; say(`${target.item}의 반납일을 ${date(target.to)}로 바꿨습니다.`) }
+    if (act === 'return') { loans = loans.filter((l) => l !== target); say(`${target.item}을 반납 처리했습니다.`) }
+    if (act === 'delete') { $('remove-title').textContent = `${target.item} 대여 기록을 삭제할까요?`; $('remove').returnValue = ''; $('remove').showModal() }
+    draw()
+  })
+  $('remove').addEventListener('close', () => {
+    if ($('remove').returnValue !== 'delete') return
+    loans = loans.filter((l) => l !== target)
+    say(`${target.item} 대여 기록을 삭제했습니다.`)
+    draw()
+  })
+  $('new').addEventListener('close', () => {
+    if ($('new').returnValue === 'add') {
+      const due = Math.round((Date.parse($('n-due').value) - Date.parse('2026-11-30')) / 864e5)
+      loans = [{ item: $('n-item').value, who: $('n-who').value, from: TODAY, to: due }, ...loans]
+      say(`${$('n-item').value} 대여를 등록했습니다.`)
+      draw()
+    }
+    $('new').returnValue = ''
+    $('new-form').reset()
+  })
+  draw()
+</script>
+</body>
+</html>

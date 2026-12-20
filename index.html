@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>expird-ui</title>
+<link rel="stylesheet" href="./expird-ui.css">
+<script type="module" src="./expird-ui.js"></script>
+<style>
+  /* 이 문서 페이지에만 쓰는 CSS */
+  html { scroll-padding-top: 16px; }
+  .demo { margin-top: 12px; }
+  .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .demo-fields { display: grid; gap: 16px; max-width: 360px; }
+  .code { margin-top: 8px; }
+  .code > summary { width: fit-content; color: var(--ex-dim); font: var(--ex-text-13); cursor: pointer; }
+  .code > pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--ex-line); border-radius: var(--ex-radius); font: var(--ex-text-13); font-family: var(--ex-mono); word-break: normal; overflow-wrap: normal; }
+  .swatch { display: inline-block; width: 40px; height: 20px; border: 1px solid var(--ex-line-strong); border-radius: 2px; vertical-align: middle; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+  .icons li { display: flex; align-items: center; gap: 8px; font: var(--ex-text-13); }
+</style>
+</head>
+<body class="ex">
+<div class="ex-app">
+  <div class="ex-side">
+    <a class="ex-brand" href="#top">expird-ui <span class="ex-dim ex-num">0.1.0</span></a>
+    <nav class="ex-nav" id="nav" aria-label="문서"></nav>
+  </div>
+
+  <main class="ex-main" id="top">
+    <header class="ex-head">
+      <div>
+        <h1 class="ex-title">expird-ui</h1>
+        <p>모든 서비스가 함께 쓰는 화면 규칙과 부품입니다.</p>
+      </div>
+      <div class="ex-toolbar" style="margin: 0">
+        <label class="ex-sr" for="theme">테마</label>
+        <select class="ex-input" id="theme">
+          <option value="">기기 설정</option>
+          <option value="light">밝게</option>
+          <option value="dark">어둡게</option>
+        </select>
+        <label class="ex-sr" for="density">밀도</label>
+        <select class="ex-input" id="density">
+          <option value="">촘촘하게 32px</option>
+          <option value="regular">보통 40px</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="ex-section" id="start">
+      <h2 class="ex-heading">시작하기</h2>
+      <p class="ex-dim">아래 두 줄을 넣고 <code class="ex-code">&lt;body class="ex"&gt;</code>로 시작합니다.</p>
+      <pre class="ex-code" style="overflow-x: auto; word-break: normal">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.css"&gt;
+&lt;script type="module" src="https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.1.0/expird-ui.js"&gt;&lt;/script&gt;</pre>
+      <h3 class="ex-heading" style="margin-top: 20px">예시 화면</h3>
+      <ul class="ex-list" style="margin-top: 8px; max-width: 480px">
+        <li><a class="ex-row" href="./examples/manage.html"><span class="ex-row-main"><span>장비 대여 관리</span><span>표, 차트, 상태, 메뉴</span></span><span class="ex-icon ex-icon-chevron-right" aria-hidden="true"></span></a></li>
+        <li><a class="ex-row" href="./examples/edit.html"><span class="ex-row-main"><span>장비 편집</span><span>입력창, 날짜 선택, 파일 업로드, 저장</span></span><span class="ex-icon ex-icon-chevron-right" aria-hidden="true"></span></a></li>
+        <li><a class="ex-row" href="./examples/public.html"><span class="ex-row-main"><span>내 렌즈</span><span>항목 격자, 개성 있는 요소</span></span><span class="ex-icon ex-icon-chevron-right" aria-hidden="true"></span></a></li>
+      </ul>
+    </section>
+
+    <section class="ex-section" id="color">
+      <h2 class="ex-heading">색</h2>
+      <p class="ex-dim">흑백이 기본입니다. 빨강은 오류와 되돌릴 수 없는 동작에만 씁니다.</p>
+      <div class="ex-table-wrap">
+        <table class="ex-table" id="colors">
+          <thead><tr><th>색</th><th>token</th><th>쓰는 곳</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ex-section" id="type">
+      <h2 class="ex-heading">글자</h2>
+      <p class="ex-dim">Wanted Sans 한 가지와 여섯 크기만 씁니다.</p>
+      <div class="ex-table-wrap">
+        <table class="ex-table">
+          <thead><tr><th>모습</th><th>class</th><th>크기</th><th>쓰는 곳</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ex-display">장비 보관함</span></td><td class="ex-code">ex-display</td><td class="ex-num">28/36</td><td>공개 화면의 제목</td></tr>
+            <tr><td><span class="ex-title">장비 보관함</span></td><td class="ex-code">ex-title</td><td class="ex-num">20/28</td><td>도구 화면의 제목</td></tr>
+            <tr><td><span class="ex-heading">대여 기록</span></td><td class="ex-code">ex-heading</td><td class="ex-num">16/24</td><td>구역 제목, 공개 화면의 본문</td></tr>
+            <tr><td>반납일을 확인하세요.</td><td class="ex-dim">기본</td><td class="ex-num">14/20</td><td>도구 화면의 본문, 버튼</td></tr>
+            <tr><td><span class="ex-hint">3일 남음</span></td><td class="ex-code">ex-hint</td><td class="ex-num">13/20</td><td>보조 설명, 표의 제목 줄</td></tr>
+            <tr><td><span style="font: var(--ex-text-12)">12월 20일</span></td><td class="ex-code">--ex-text-12</td><td class="ex-num">12/16</td><td>차트의 눈금, 개수</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ex-section" id="icon">
+      <h2 class="ex-heading">아이콘</h2>
+      <p class="ex-dim">Fluent 아이콘을 씁니다. 버튼, 상태, 이동처럼 기능이 있는 곳에만 둡니다.</p>
+      <details>
+        <summary>전체 보기</summary>
+        <ul class="icons" id="icons" style="margin-top: 12px"></ul>
+      </details>
+    </section>
+
+    <section class="ex-section" id="button">
+      <h2 class="ex-heading">1. 버튼</h2>
+      <p class="ex-dim">한 화면에 검은 버튼은 하나만 둡니다. 되돌릴 수 없는 동작만 빨강입니다.</p>
+      <div class="demo demo-row">
+        <button class="ex-button" data-variant="primary">저장</button>
+        <button class="ex-button">취소</button>
+        <button class="ex-button" data-variant="quiet">더 보기</button>
+        <button class="ex-button" data-variant="danger"><span class="ex-icon ex-icon-delete" aria-hidden="true"></span>삭제</button>
+        <button class="ex-button" data-icon-only aria-label="새로고침"><span class="ex-icon ex-icon-arrow-clockwise" aria-hidden="true"></span></button>
+        <button class="ex-button" aria-busy="true">저장 중</button>
+        <button class="ex-button" disabled>저장</button>
+      </div>
+    </section>
+
+    <section class="ex-section" id="input">
+      <h2 class="ex-heading">2. 입력창</h2>
+      <p class="ex-dim">이름은 항상 위에 둡니다. placeholder는 입력 예시로만 씁니다.</p>
+      <div class="demo demo-fields">
+        <div class="ex-field">
+          <label class="ex-label" for="i1">장비 이름</label>
+          <input class="ex-input" id="i1" value="삼각대">
+        </div>
+        <div class="ex-field">
+          <label class="ex-label" for="i2">일련번호</label>
+          <input class="ex-input" id="i2" aria-describedby="i2h" placeholder="A-0001">
+          <p class="ex-hint" id="i2h">장비 아래쪽에 있습니다.</p>
+        </div>
+        <div class="ex-field">
+          <label class="ex-label" for="i3">대여 기간</label>
+          <input class="ex-input" id="i3" value="40" aria-invalid="true" aria-describedby="i3e">
+          <p class="ex-error" id="i3e">30일 이하로 입력하세요.</p>
+        </div>
+        <div class="ex-field">
+          <label class="ex-label" for="i4">메모</label>
+          <textarea class="ex-input" id="i4"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="select">
+      <h2 class="ex-heading">3. 선택 상자</h2>
+      <p class="ex-dim">선택지가 6개 이상일 때 씁니다. 그보다 적으면 라디오 버튼으로 모두 보여 줍니다.</p>
+      <div class="demo demo-fields">
+        <div class="ex-field">
+          <label class="ex-label" for="s1">종류</label>
+          <select class="ex-input" id="s1"><option>카메라</option><option>렌즈</option><option>조명</option><option>마이크</option><option>삼각대</option><option>기타</option></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="check">
+      <h2 class="ex-heading">4. 체크·스위치</h2>
+      <p class="ex-dim">체크는 저장할 때, 스위치는 누르는 즉시 적용됩니다.</p>
+      <div class="demo">
+        <label class="ex-check"><input type="checkbox" checked>반납 알림 받기</label>
+        <label class="ex-check"><input type="checkbox">연체 알림 받기</label>
+        <label class="ex-check"><input type="radio" name="r" checked>이메일</label>
+        <label class="ex-check"><input type="radio" name="r">문자</label>
+        <label class="ex-switch"><input type="checkbox" role="switch" checked>대여 받기</label>
+        <label class="ex-switch"><input type="checkbox" role="switch" disabled>외부 공개</label>
+      </div>
+    </section>
+
+    <section class="ex-section" id="tabs">
+      <h2 class="ex-heading">5. 탭</h2>
+      <p class="ex-dim">같은 대상을 다른 면에서 볼 때 씁니다. 다른 화면으로 가는 것은 메뉴입니다.</p>
+      <div class="demo">
+        <div class="ex-tabs" role="tablist" aria-label="장비 정보" data-auto>
+          <button role="tab" id="t1" aria-controls="p1" aria-selected="true">정보</button>
+          <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">대여 기록</button>
+          <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">수리</button>
+        </div>
+        <div role="tabpanel" id="p1" aria-labelledby="t1" style="padding: 12px">2024년 3월에 구입했습니다.</div>
+        <div role="tabpanel" id="p2" aria-labelledby="t2" style="padding: 12px" hidden>지금까지 12번 빌렸습니다.</div>
+        <div role="tabpanel" id="p3" aria-labelledby="t3" style="padding: 12px" hidden>수리한 적이 없습니다.</div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="menu">
+      <h2 class="ex-heading">6. 메뉴</h2>
+      <p class="ex-dim">화면 이동에는 <code class="ex-code">ex-nav</code>, 버튼에 딸린 동작에는 <code class="ex-code">ex-menu</code>를 씁니다.</p>
+      <div class="demo" style="max-width: 208px">
+        <nav class="ex-nav" aria-label="메뉴 예시" data-demo-nav>
+          <a href="#menu" aria-current="page"><span class="ex-icon ex-icon-home" aria-hidden="true"></span>홈</a>
+          <a href="#menu"><span class="ex-icon ex-icon-clipboard" aria-hidden="true"></span>대여<span class="ex-count">3</span></a>
+          <a href="#menu"><span class="ex-icon ex-icon-settings" aria-hidden="true"></span>설정</a>
+        </nav>
+      </div>
+      <div class="demo">
+        <button class="ex-button" data-icon-only aria-label="장비 메뉴" popovertarget="m1"><span class="ex-icon ex-icon-more-horizontal" aria-hidden="true"></span></button>
+        <div class="ex-menu" id="m1" popover>
+          <button>이름 바꾸기</button>
+          <button>복제</button>
+          <hr>
+          <button data-variant="danger">삭제</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="list">
+      <h2 class="ex-heading">7. 목록</h2>
+      <p class="ex-dim">항목은 선으로 나눕니다. 주의는 아이콘과 굵은 글자, 오류만 빨강입니다.</p>
+      <div class="demo">
+        <ul class="ex-list">
+          <li><button class="ex-row" aria-pressed="true"><span class="ex-row-main"><span>소니 A7 IV</span><span>카메라, 선반 1</span></span><span class="ex-row-end"><span class="ex-state">보관 중</span></span></button></li>
+          <li><button class="ex-row" aria-pressed="false"><span class="ex-row-main"><span>맨프로토 055</span><span>삼각대, 선반 3</span></span><span class="ex-row-end"><span class="ex-state" data-kind="warn"><span class="ex-icon ex-icon-clock" aria-hidden="true"></span>오늘 반납</span></span></button></li>
+          <li><button class="ex-row" aria-pressed="false"><span class="ex-row-main"><span>로데 NTG5</span><span>마이크, 선반 2</span></span><span class="ex-row-end"><span class="ex-state" data-kind="error"><span class="ex-icon ex-icon-error-circle" aria-hidden="true"></span>연결 실패</span></span></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ex-section" id="table">
+      <h2 class="ex-heading">8. 표</h2>
+      <p class="ex-dim">숫자는 오른쪽에 맞춥니다. 열 이름을 누르면 순서가 바뀝니다.</p>
+      <div class="demo ex-table-wrap">
+        <table class="ex-table" data-demo-sort>
+          <thead><tr>
+            <th aria-sort="ascending"><button class="ex-sort">장비</button></th>
+            <th>종류</th>
+            <th data-num aria-sort="none"><button class="ex-sort">대여 횟수</button></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">로데 NTG5</th><td>마이크</td><td data-num>31</td></tr>
+            <tr><th scope="row">맨프로토 055</th><td>삼각대</td><td data-num>104</td></tr>
+            <tr><th scope="row">소니 A7 IV</th><td>카메라</td><td data-num>57</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ex-section" id="grid">
+      <h2 class="ex-heading">9. 항목 격자</h2>
+      <p class="ex-dim">모습을 견줘야 하는 같은 종류의 항목에만 씁니다. 이름을 먼저, 제조사는 그 아래에 둡니다.</p>
+      <div class="demo">
+        <ul class="ex-grid">
+          <li><a class="ex-item" href="./examples/public.html"><svg class="ex-item-media" viewBox="0 0 160 120" aria-hidden="true"><path d="M44 40h72v40H44z" fill="none" stroke="currentColor"/></svg><span class="ex-item-name">FE 35mm F1.8</span><span class="ex-item-meta">소니, 280g</span></a></li>
+          <li><a class="ex-item" href="./examples/public.html"><svg class="ex-item-media" viewBox="0 0 160 120" aria-hidden="true"><path d="M36 34h88v52H36z" fill="none" stroke="currentColor"/></svg><span class="ex-item-name">FE 85mm F1.8</span><span class="ex-item-meta">소니, 371g</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ex-section" id="dialog">
+      <h2 class="ex-heading">10. 대화상자</h2>
+      <p class="ex-dim">되돌릴 수 없는 동작을 확인할 때 씁니다. 제목에 대상을 쓰고, 버튼에는 동작을 씁니다.</p>
+      <div class="demo">
+        <button class="ex-button" data-variant="danger" data-open="d1">장비 삭제</button>
+        <dialog class="ex-dialog" id="d1" aria-labelledby="d1t">
+          <h3 class="ex-heading" id="d1t">맨프로토 055를 삭제할까요?</h3>
+          <p>대여 기록 104건도 함께 삭제되며 되돌릴 수 없습니다.</p>
+          <form method="dialog" class="ex-actions">
+            <button class="ex-button" autofocus>취소</button>
+            <button class="ex-button" data-variant="danger-solid" value="delete">삭제</button>
+          </form>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="ex-section" id="message">
+      <h2 class="ex-heading">11. 알림 문구</h2>
+      <p class="ex-dim">결과는 누른 곳 가까이에 글로 보여 줍니다. 화면 전체에 해당하면 위쪽에 넓게 둡니다.</p>
+      <div class="demo" style="display: grid; gap: 12px">
+        <p class="ex-message" role="status"><span class="ex-icon ex-icon-checkmark" aria-hidden="true"></span><span>저장했습니다.</span></p>
+        <p class="ex-message" role="alert" data-kind="error"><span class="ex-icon ex-icon-error-circle" aria-hidden="true"></span><span>저장하지 못했습니다. 인터넷 연결을 확인하고 다시 저장하세요.</span></p>
+        <div class="ex-message" role="status" data-wide><span class="ex-icon ex-icon-warning" aria-hidden="true"></span><p><b>오늘 22시부터 점검합니다.</b> 30분 동안 저장할 수 없습니다.</p></div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="state">
+      <h2 class="ex-heading">12. 빈 화면·로딩·오류</h2>
+      <p class="ex-dim">지금 상태와 다음에 할 일을 함께 씁니다.</p>
+      <div class="demo">
+        <div class="ex-blank"><p>등록한 장비가 없습니다.</p><button class="ex-button"><span class="ex-icon ex-icon-add" aria-hidden="true"></span>장비 추가</button></div>
+        <p class="ex-loading" role="status"><span class="ex-spinner" aria-hidden="true"></span>장비 불러오는 중</p>
+        <div class="ex-blank" data-kind="error" role="alert"><p>장비를 불러오지 못했습니다.</p><button class="ex-button">다시 시도</button></div>
+        <label>사진 올리는 중 <span class="ex-num">64%</span><progress class="ex-progress" style="margin-top: 4px" max="100" value="64"></progress></label>
+      </div>
+    </section>
+
+    <section class="ex-section" id="chart">
+      <h2 class="ex-heading">13. 차트</h2>
+      <p class="ex-dim">안에 넣은 표를 읽어 그립니다. 선은 4개까지, 명도와 모양으로 구분합니다.</p>
+      <div class="demo">
+        <ex-chart type="line" label="월별 대여 횟수" unit="회">
+          <table class="ex-table">
+            <thead><tr><th>월</th><th data-num>카메라</th><th data-num>렌즈</th><th data-num>조명</th><th data-num>마이크</th></tr></thead>
+            <tbody>
+              <tr><th>7월</th><td data-num>42</td><td data-num>30</td><td data-num>12</td><td data-num>4</td></tr>
+              <tr><th>8월</th><td data-num>51</td><td data-num>33</td><td data-num>15</td><td data-num>6</td></tr>
+              <tr><th>9월</th><td data-num>47</td><td data-num>39</td><td data-num>11</td><td data-num>3</td></tr>
+              <tr><th>10월</th><td data-num>63</td><td data-num>44</td><td data-num>19</td><td data-num>8</td></tr>
+              <tr><th>11월</th><td data-num>58</td><td data-num>41</td><td data-num>24</td><td data-num>5</td></tr>
+              <tr><th>12월</th><td data-num>71</td><td data-num>49</td><td data-num>22</td><td data-num>7</td></tr>
+            </tbody>
+          </table>
+        </ex-chart>
+      </div>
+      <div class="demo">
+        <ex-chart type="bar" label="많이 빌린 장비" unit="회">
+          <table class="ex-table">
+            <thead><tr><th>장비</th><th data-num>횟수</th></tr></thead>
+            <tbody>
+              <tr><th>맨프로토 055</th><td data-num>104</td></tr>
+              <tr><th>소니 A7 IV</th><td data-num>57</td></tr>
+              <tr><th>로데 NTG5</th><td data-num>31</td></tr>
+            </tbody>
+          </table>
+        </ex-chart>
+      </div>
+    </section>
+
+    <section class="ex-section" id="date">
+      <h2 class="ex-heading">14. 날짜 선택</h2>
+      <p class="ex-dim">직접 입력하거나 달력에서 고릅니다. 20260131처럼 입력해도 됩니다.</p>
+      <div class="demo">
+        <div class="ex-field">
+          <label class="ex-label" for="dt">반납일</label>
+          <ex-date><input class="ex-input" id="dt" name="due" value="2026-12-24" min="2026-12-01" max="2027-03-31"></ex-date>
+        </div>
+      </div>
+    </section>
+
+    <section class="ex-section" id="upload">
+      <h2 class="ex-heading">15. 파일 업로드</h2>
+      <p class="ex-dim">누르거나 끌어서 파일을 고릅니다. 형식과 크기가 맞지 않으면 이유를 보여 줍니다.</p>
+      <div class="demo">
+        <ex-upload max-size="10">
+          <label class="ex-upload-zone">
+            <span class="ex-icon ex-icon-arrow-upload" aria-hidden="true"></span>
+            <b>사진 선택</b>
+            <span>JPG, PNG, 10MB 이하</span>
+            <input type="file" accept=".jpg,.jpeg,.png" multiple>
+          </label>
+        </ex-upload>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  // 왼쪽 메뉴와 "HTML 보기"를 문서 내용에서 만든다.
+  const nav = document.getElementById('nav')
+  const sections = [...document.querySelectorAll('section[id]')]
+  for (const section of sections) {
+    const link = document.createElement('a')
+    link.href = `#${section.id}`
+    link.textContent = section.querySelector('h2').textContent.replace(/^\d+\. /, '')
+    nav.append(link)
+  }
+  const mark = () => {
+    const now = sections.findLast((s) => s.getBoundingClientRect().top < 120) ?? sections[0]
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2 ? sections.at(-1) : now
+    for (const link of nav.children) {
+      if (link.hash === `#${end.id}`) link.setAttribute('aria-current', 'true')
+      else link.removeAttribute('aria-current')
+    }
+  }
+  addEventListener('scroll', mark, { passive: true })
+  mark()
+
+  const source = new DOMParser().parseFromString(await (await fetch(location.pathname).catch(() => null))?.text() ?? '', 'text/html')
+  const originals = source.querySelectorAll('.demo')
+  document.querySelectorAll('.demo').forEach((demo, i) => {
+    if (!originals[i]) return
+    const details = document.createElement('details')
+    details.className = 'code'
+    const summary = document.createElement('summary')
+    summary.textContent = 'HTML 보기'
+    const pre = document.createElement('pre')
+    pre.tabIndex = 0
+    const lines = originals[i].innerHTML.replace(/^\n|\s+$/g, '').split('\n')
+    const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length))
+    pre.textContent = lines.map((l) => l.slice(indent)).join('\n')
+    details.append(summary, pre)
+    demo.after(details)
+  })
+
+  for (const [id, key] of [['theme', 'theme'], ['density', 'density']]) {
+    document.getElementById(id).addEventListener('change', (event) => {
+      if (event.target.value) document.documentElement.dataset[key] = event.target.value
+      else delete document.documentElement.dataset[key]
+    })
+  }
+
+  const colors = [
+    ['--ex-bg', '화면 바닥'], ['--ex-surface', '입력창'], ['--ex-overlay', '대화상자, 메뉴, 달력'], ['--ex-hover', '가리킨 항목'],
+    ['--ex-selected', '선택한 항목'], ['--ex-text', '글자, 주요 버튼'], ['--ex-dim', '보조 글자'], ['--ex-line', '구분선'],
+    ['--ex-line-strong', '입력창과 버튼의 테두리'], ['--ex-bad', '오류 글자, 위험한 버튼의 테두리'], ['--ex-bad-fill', '삭제를 확정하는 버튼'],
+  ]
+  for (const [token, use] of colors) {
+    const row = document.querySelector('#colors tbody').insertRow()
+    const swatch = document.createElement('span')
+    swatch.className = 'swatch'
+    swatch.style.background = `var(${token})`
+    row.insertCell().append(swatch)
+    row.insertCell().append(token)
+    row.cells[1].className = 'ex-code'
+    row.insertCell().append(use)
+  }
+
+  const css = await (await fetch('./icons.css').catch(() => null))?.text() ?? ''
+  for (const [, name] of css.matchAll(/^\.ex-icon-([a-z-]+)/gm)) {
+    const item = document.createElement('li')
+    const glyph = document.createElement('span')
+    glyph.className = `ex-icon ex-icon-${name}`
+    item.append(glyph, name)
+    document.getElementById('icons').append(item)
+  }
+
+  document.querySelector('[data-demo-nav]').addEventListener('click', (event) => {
+    const link = event.target.closest('a')
+    if (!link) return
+    event.preventDefault()
+    for (const other of event.currentTarget.children) other.removeAttribute('aria-current')
+    link.setAttribute('aria-current', 'page')
+  })
+  document.querySelector('#list .ex-list').addEventListener('click', (event) => {
+    const row = event.target.closest('.ex-row')
+    if (!row) return
+    for (const other of event.currentTarget.querySelectorAll('.ex-row')) other.setAttribute('aria-pressed', String(other === row))
+  })
+  document.querySelector('[data-demo-sort]').addEventListener('click', (event) => {
+    const head = event.target.closest('.ex-sort')?.parentElement
+    if (!head) return
+    const table = event.currentTarget
+    const down = head.getAttribute('aria-sort') === 'ascending'
+    for (const other of table.querySelectorAll('[aria-sort]')) other.setAttribute('aria-sort', 'none')
+    head.setAttribute('aria-sort', down ? 'descending' : 'ascending')
+    const rows = [...table.tBodies[0].rows].sort((a, b) => a.cells[head.cellIndex].textContent.localeCompare(b.cells[head.cellIndex].textContent, 'ko', { numeric: true }))
+    table.tBodies[0].append(...(down ? rows.reverse() : rows))
+  })
+</script>
+</body>
+</html>

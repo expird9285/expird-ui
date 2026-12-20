@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko" data-density="regular">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 렌즈</title>
+<link rel="stylesheet" href="../expird-ui.css">
+<script type="module" src="../expird-ui.js"></script>
+<style>
+  /* 이 서비스의 개성 있는 요소: 초점거리 축. 렌즈마다 담당하는 범위를 로그 눈금에 그린다. */
+  .range { position: relative; margin-top: 24px; padding-top: 28px; }
+  .range-ticks { position: absolute; inset: 0 12px 0 188px; pointer-events: none; }
+  .range-ticks > span { position: absolute; top: 0; bottom: 0; left: var(--at); border-left: 1px solid var(--ex-line); font: var(--ex-text-12); color: var(--ex-dim); font-variant-numeric: tabular-nums; }
+  .range-ticks > span > b { position: absolute; top: 0; left: 0; transform: translateX(-50%); font-weight: inherit; white-space: nowrap; }
+  .range button { position: relative; display: grid; grid-template-columns: 164px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; height: var(--ex-control); margin: 0; padding: 0 12px; border: 0; border-radius: var(--ex-radius); background: none; color: inherit; font: var(--ex-text-14); text-align: left; cursor: pointer; transition: background-color var(--ex-fast); }
+  .range button:hover { background: color-mix(in srgb, var(--ex-text) 5%, transparent); }
+  .range button[aria-pressed="true"] { background: color-mix(in srgb, var(--ex-text) 10%, transparent); font-weight: var(--ex-strong); }
+  .range-track { position: relative; height: 10px; }
+  .range-track > i { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 5px; background: var(--ex-line-strong); }
+  .range-track > i[data-prime] { width: 10px; margin-left: -5px; }
+  .range button[aria-pressed="true"] .range-track > i { background: var(--ex-text); }
+  .lens { color: var(--ex-text); background: none; aspect-ratio: auto; height: 132px; }
+  .detail { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 32px; align-items: center; }
+  @media (max-width: 640px) {
+    .range-ticks { left: 12px; }
+    .range button { grid-template-columns: minmax(0, 1fr); gap: 4px; height: auto; padding-block: 10px; }
+    .detail { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+</style>
+</head>
+<body class="ex">
+<main class="ex-page">
+  <h1 class="ex-display">내 렌즈</h1>
+  <p class="ex-prose" style="margin-top: 8px">소니 카메라에 쓰는 렌즈 6개입니다. 28mm부터 400mm까지는 빈 구간이 없습니다.</p>
+
+  <section class="range" aria-labelledby="range-title">
+    <h2 class="ex-sr" id="range-title">초점거리</h2>
+    <div class="range-ticks" id="ticks" aria-hidden="true"></div>
+    <div id="range"></div>
+  </section>
+
+  <section class="ex-section detail" aria-live="polite" id="detail"></section>
+
+  <section class="ex-section">
+    <h2 class="ex-heading">크기 비교</h2>
+    <p class="ex-dim">모두 같은 비율로 그렸습니다.</p>
+    <ul class="ex-grid" id="sizes" style="margin-top: 16px"></ul>
+  </section>
+</main>
+
+<script type="module">
+  // 크기는 mm(지름 × 길이), 무게는 g
+  const lenses = [
+    { name: 'FE 20mm F1.8 G', maker: '소니', from: 20, to: 20, d: 73.5, l: 84.7, g: 373, note: '별과 좁은 실내를 찍을 때 씁니다.' },
+    { name: 'FE 35mm F1.8', maker: '소니', from: 35, to: 35, d: 65.9, l: 73, g: 280, note: '가장 가벼워서 평소에 늘 끼워 둡니다.' },
+    { name: 'FE 85mm F1.8', maker: '소니', from: 85, to: 85, d: 78, l: 82, g: 371, note: '인물 사진에 씁니다.' },
+    { name: '28-75mm F2.8 G2', maker: '탐론', from: 28, to: 75, d: 75.8, l: 117.6, g: 540, note: '여행에 하나만 가져간다면 이 렌즈입니다.' },
+    { name: 'FE 70-200mm F2.8 GM II', maker: '소니', from: 70, to: 200, d: 88, l: 200, g: 1045, note: '공연과 운동회를 찍으려고 샀습니다.' },
+    { name: 'FE 100-400mm GM', maker: '소니', from: 100, to: 400, d: 93.9, l: 205, g: 1395, note: '새와 달을 찍을 때 씁니다.' },
+  ]
+  const at = (mm) => `${((Math.log(mm) - Math.log(18)) / (Math.log(440) - Math.log(18))) * 100}%`
+  const node = (tag, className, text) => {
+    const n = document.createElement(tag)
+    if (className) n.className = className
+    if (text) n.textContent = text
+    return n
+  }
+
+  /** 렌즈 옆모습. scale은 1mm당 px. */
+  function drawing(lens, box) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const [w, h] = box
+    s.setAttribute('viewBox', `${-w / 2} ${-h / 2} ${w} ${h}`)
+    s.setAttribute('class', 'ex-item-media lens')
+    s.setAttribute('aria-hidden', 'true')
+    const { d, l } = lens
+    const x = -l / 2
+    const mount = 62
+    const rings = [0.16, 0.22, 0.52, 0.72].map((r) => `M${x + l * r} ${-d / 2}v${d}`).join('')
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    p.setAttribute('d', `M${x} ${-mount / 2}h${l * 0.08}L${x + l * 0.16} ${-d / 2}H${x + l}V${d / 2}H${x + l * 0.16}L${x + l * 0.08} ${mount / 2}H${x}Z${rings}`)
+    p.setAttribute('fill', 'none')
+    p.setAttribute('stroke', 'currentColor')
+    p.setAttribute('stroke-linejoin', 'round')
+    p.setAttribute('vector-effect', 'non-scaling-stroke')
+    s.append(p)
+    return s
+  }
+
+  for (const mm of [20, 35, 50, 85, 135, 200, 400]) {
+    const tick = node('span')
+    tick.style.setProperty('--at', at(mm))
+    tick.append(node('b', '', `${mm}`))
+    document.getElementById('ticks').append(tick)
+  }
+
+  const buttons = lenses.map((lens) => {
+    const button = node('button')
+    button.type = 'button'
+    const track = node('span', 'range-track')
+    const bar = node('i')
+    bar.style.setProperty('--from', at(lens.from))
+    bar.style.setProperty('--to', at(lens.to))
+    bar.toggleAttribute('data-prime', lens.from === lens.to)
+    track.append(bar)
+    button.append(node('span', '', lens.name), track)
+    button.addEventListener('click', () => choose(lens))
+    document.getElementById('range').append(button)
+    return button
+  })
+
+  function choose(lens) {
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(lenses[i] === lens)))
+    const text = node('div')
+    const facts = node('dl', 'ex-facts')
+    for (const [k, v] of [['제조사', lens.maker], ['초점거리', lens.from === lens.to ? `${lens.from}mm` : `${lens.from}-${lens.to}mm`], ['크기', `${lens.d} × ${lens.l}mm`], ['무게', `${lens.g.toLocaleString('ko-KR')}g`]]) facts.append(node('dt', '', k), node('dd', '', v))
+    const note = node('p', 'ex-prose', lens.note)
+    note.style.margin = '4px 0 16px'
+    text.append(node('h2', 'ex-title', lens.name), note, facts)
+    document.getElementById('detail').replaceChildren(drawing(lens, [lens.l + 8, 110]), text)
+  }
+  choose(lenses[1])
+
+  for (const lens of lenses) {
+    const item = node('li')
+    const body = node('div', 'ex-item')
+    body.append(drawing(lens, [212, 132]), node('span', 'ex-item-name', lens.name), node('span', 'ex-item-meta', `${lens.maker}, ${lens.g.toLocaleString('ko-KR')}g`))
+    item.append(body)
+    document.getElementById('sizes').append(item)
+  }
+</script>
+</body>
+</html>
