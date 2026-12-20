@@ -84,3 +84,16 @@ test('검사 도구가 규칙을 어긴 곳을 찾는다', () => {
   assert.deepEqual(ids("<p style = {{ color: '#fff' }} />", '.tsx'), ['color'])
   assert.deepEqual(ids("<p style={{ color: 'var(--ex-text)', // color: '#abc'\n}} />", '.tsx'), [])
 })
+
+test('브라우저 확인 창은 주의로만 알린다', () => {
+  const found = (text) => checkText(text, '.tsx').map((f) => [f.id, f.warn])
+  const warned = [['native-confirm', true]]
+  assert.deepEqual(found("if (!confirm('삭제할까요?')) return"), warned)
+  assert.deepEqual(found("window.confirm('삭제할까요?')"), warned)
+  assert.deepEqual(found('dialog.confirm()'), [])
+  assert.deepEqual(found('onConfirm()'), [])
+  assert.deepEqual(found('async function confirm() {}'), [])
+  assert.deepEqual(found("// confirm('예전 방식')"), [])
+  assert.deepEqual(found("confirm('나가기') // ex-allow: 페이지를 떠날 때"), [])
+  assert.deepEqual(checkText('a { color: #fff; }', '.css').map((f) => f.warn), [false])
+})

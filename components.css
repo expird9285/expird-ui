@@ -139,6 +139,8 @@ select.ex-input option { background: var(--ex-overlay); color: var(--ex-text); }
 .ex-nav, .ex-tabs { position: relative; isolation: isolate; display: flex; gap: 2px; anchor-scope: --ex-current; }
 .ex-nav { flex-direction: column; }
 .ex-tabs { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ex-tabs:not(:last-child) { margin-bottom: 12px; }
+:is(.ex-toolbar, .ex-head, .ex-actions) > .ex-tabs { margin-bottom: 0; }
 .ex :is(.ex-nav, .ex-tabs) > :is(a, button) {
   display: flex; flex: none; align-items: center; gap: 8px; height: var(--ex-control); margin: 0; padding: 0 12px;
   border: 0; border-radius: var(--ex-radius); background: none; color: var(--ex-dim);
@@ -359,6 +361,17 @@ ex-upload[data-over] .ex-upload-zone { border-style: solid; border-color: var(--
 .ex-upload-zone > b { font-weight: var(--ex-strong); }
 .ex-upload-zone > span { color: var(--ex-dim); font: var(--ex-text-13); }
 
+/* ---------- 16. 상태 요약 ---------- */
+
+.ex-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.ex-status:not(:last-child) { margin-bottom: 16px; }
+.ex-status-main { flex: 1 1 260px; min-width: 0; }
+.ex-status-main > * { margin: 0; }
+.ex-status-main > * + * { margin-top: 2px; }
+.ex-status-name { display: flex; align-items: flex-start; gap: 8px; font: var(--ex-text-20); font-weight: var(--ex-strong); }
+.ex-status-name > .ex-icon { margin-top: 4px; }
+.ex-status[data-kind="error"] .ex-status-name { color: var(--ex-bad); }
+
 /* ---------- 화면 틀 ---------- */
 
 .ex-app { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 100dvh; }
@@ -380,6 +393,12 @@ ex-upload[data-over] .ex-upload-zone { border-style: solid; border-color: var(--
 .ex-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 24px; margin: 0; }
 .ex-facts dt { color: var(--ex-dim); }
 .ex-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ex-facts > div { display: contents; }
+.ex-facts:not(:last-child) { margin-bottom: 16px; }
+/* 짧은 수치 몇 개를 한 줄에 놓는다. 이름과 값은 div로 묶어 함께 줄이 바뀌게 한다. */
+.ex-facts[data-inline] { display: flex; flex-wrap: wrap; gap: 6px 32px; }
+.ex-facts[data-inline] > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ex-facts[data-inline] dt { flex: none; }
 .ex-savebar {
   position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
   margin-top: 32px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ex-line); background: var(--ex-bg);

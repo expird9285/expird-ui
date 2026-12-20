@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 
 const color = /#[0-9a-f]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lch|lab|hwb)\(/i
 
-/** css: 선언 한 줄을 본다. markup: HTML·JSX·글자를 본다. */
+/** css: 선언 한 줄을 본다. markup: HTML·JSX·글자를 본다. warn: 알리기만 하고 검사는 통과시킨다. */
 export const rules = [
   { id: 'gradient', css: /\b(?:linear|radial|conic)-gradient\(/, say: '배경은 --ex-bg, --ex-surface, --ex-selected 같은 한 가지 색으로 칠합니다.' },
   { id: 'blur', css: /backdrop-filter\s*:(?!\s*none)/, say: '떠 있는 것은 --ex-overlay와 --ex-shadow로 구분합니다.' },
@@ -22,6 +22,7 @@ export const rules = [
   { id: 'loop', css: (line) => /animation(?:-iteration-count)?\s*:[^;]*\binfinite\b/.test(line) && !/ex-spin/.test(line), say: '움직임은 사용자의 조작에 한 번만 반응합니다. 로딩에는 .ex-spinner를 씁니다.' },
   { id: 'emoji', markup: /(?![\u00a9\u00ae\u2122\u203c\u2049\u2139\u2194-\u21aa\u2600-\u2604\u260e\u2611\u2640\u2642\u2660-\u2666\u2714\u2716])[\p{Extended_Pictographic}]/u, say: '기능이 있으면 ex-icon을, 없으면 글자만 씁니다.' },
   { id: 'nested-card', markup: /class(?:Name)?=["'`][^"'`]*\bcard\b/, say: '구역은 여백과 선으로 나눕니다. 상자는 하나씩 고르거나 옮기는 대상에만 씁니다.' },
+  { id: 'native-confirm', warn: true, markup: (line) => /(?<![\w$.])(?:(?:window|globalThis)\.)?confirm\(/.test(line.replace(/(?<!:)\/\/.*$|\bfunction\s+confirm\(/g, '')), say: '확인 창은 ex-dialog로 만들고 제목에 대상을 넣습니다.' },
 ]
 
 const cssFiles = new Set(['.css', '.scss'])
@@ -69,7 +70,7 @@ function exception(line = '') {
   return /^[\s{}]*$/.test(line.replace(comments, '')) ? 'next' : 'line'
 }
 
-/** 한 파일의 내용을 검사해 [{ line, id, say }]를 돌려준다. */
+/** 한 파일의 내용을 검사해 [{ line, id, say, warn }]를 돌려준다. */
 export function checkText(text, ext) {
   const raw = text.replaceAll('\r\n', '\n')
   const { css, markup } = split(raw, ext)
@@ -81,7 +82,7 @@ export function checkText(text, ext) {
     for (const rule of rules) {
       const target = (rule.css ? cssLines : markupLines)[i] ?? ''
       const test = rule.css ?? rule.markup
-      if (typeof test === 'function' ? test(target) : test.test(target)) found.push({ line: i + 1, id: rule.id, say: rule.say })
+      if (typeof test === 'function' ? test(target) : test.test(target)) found.push({ line: i + 1, id: rule.id, say: rule.say, warn: rule.warn === true })
     }
   })
   return found
@@ -101,16 +102,19 @@ async function* walk(path) {
 if (argv[1] && import.meta.url === pathToFileURL(await realpath(argv[1]).catch(() => argv[1])).href) {
   const targets = argv.slice(2)
   let count = 0
+  let warned = 0
   let files = 0
   for (const target of targets.length ? targets : [cwd()]) {
     for await (const file of walk(target)) {
       files++
-      for (const { line, id, say } of checkText(await readFile(file, 'utf8'), extname(file))) {
-        count++
-        console.log(`${file}:${line}  [${id}] ${say}`)
+      for (const { line, id, say, warn } of checkText(await readFile(file, 'utf8'), extname(file))) {
+        if (warn) warned++
+        else count++
+        console.log(`${file}:${line}  [${id}]${warn ? ' 주의:' : ''} ${say}`)
       }
     }
   }
+  if (warned) console.log(`\n주의 ${warned}곳은 검사 결과에 넣지 않습니다.`)
   console.log(count ? `\n${files}개 파일에서 ${count}곳을 고쳐야 합니다.` : `${files}개 파일이 규칙에 맞습니다.`)
   exit(count ? 1 : 0)
 }

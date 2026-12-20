@@ -149,9 +149,28 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 - `change`에서 `input.files`를 읽으면 형식과 크기(MB)가 맞는 파일만 들어 있다. 모두 걸러지면 비어 있다. 서버에서도 다시 검사한다.
 - 올린 뒤 `document.querySelector('ex-upload').clear()`로 비운다. 서비스가 목록을 직접 그리면 `no-list`를 붙인다.
 
+## 16. 상태 요약 (0.2.0부터)
+
+```html
+<div class="ex-status" data-kind="error">
+  <div class="ex-status-main">
+    <p class="ex-status-name"><span class="ex-icon ex-icon-error-circle" aria-hidden="true"></span>대여 멈춤</p>
+    <p>예약 목록을 저장할 공간이 없습니다. <a href="/storage">공간 늘리기</a></p>
+  </div>
+  <div class="ex-actions"><button class="ex-button">다시 시작</button></div>
+</div>
+```
+
+- 화면이 다루는 대상이 하나일 때 맨 위에 한 번만 쓴다. 여러 대상의 상태는 목록의 `ex-state`로 보여 준다.
+- 평소에는 `data-kind` 없이 글자만, `"warn"`과 `"error"`에는 아이콘을 함께 둔다. 오류의 설명에는 원인과 해결할 곳의 링크를 쓴다.
+- 버튼은 지금 쓸 수 있는 것만 둔다. 드물거나 위험한 동작은 `ex-menu`에 넣는다.
+- 화면을 보는 동안 상태가 바뀌면 `ex-status-name`에 `role="status"`를 붙인다.
+
 ## 틀과 글자
 
 - 도구 화면: `ex-app` > `ex-side`(`ex-brand`, `ex-nav`) + `main.ex-main`. 820px보다 좁으면 메뉴가 위로 올라간다.
-- `ex-head`: 왼쪽 제목과 오른쪽 버튼. `ex-section`: 구역. `ex-toolbar`: 검색과 거르기 한 줄. `ex-savebar`: 바닥에 붙는 저장 줄. `ex-facts`: `dl`로 쓰는 이름과 값.
+- `ex-head`: 왼쪽 제목과 오른쪽 버튼. `ex-section`: 구역. `ex-toolbar`: 검색과 거르기 한 줄. `ex-savebar`: 바닥에 붙는 저장 줄. `ex-facts`: `dl`로 쓰는 이름과 값. 이름과 값을 `div`로 묶어도 된다.
+- 짧은 수치 2~5개를 한 줄에 놓으려면 `<dl class="ex-facts" data-inline>`(0.2.0부터). 이때는 `<div><dt>메모리</dt><dd>6.8 / 12.0 GB</dd></div>`처럼 꼭 묶는다.
+- `ex-facts`, `ex-tabs`, `ex-status` 아래에는 여백이 들어 있으므로 서비스 CSS에서 더하지 않는다(0.2.0부터).
 - 글자: `ex-display`, `ex-title`, `ex-heading`, `ex-prose`, `ex-dim`, `ex-num`(숫자 자릿수 맞춤), `ex-code`, `ex-sr`(화면낭독기만)
 - 테마를 고정하려면 `<html data-theme="dark">`, 밀도는 `data-density="regular"`. 일부 영역에만 붙여도 된다.

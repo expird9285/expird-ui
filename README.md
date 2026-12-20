@@ -1,6 +1,6 @@
 # expird-ui
 
-흑백을 기본으로 하는 조밀한 웹 디자인 시스템입니다. CSS token, 부품 15종, 작은 JavaScript, AI agent용 Skill이 들어 있습니다.
+흑백을 기본으로 하는 조밀한 웹 디자인 시스템입니다. CSS token, 부품 16종, 작은 JavaScript, AI agent용 Skill이 들어 있습니다.
 
 ## 쓰기
 
