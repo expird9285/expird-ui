@@ -16,6 +16,7 @@
   .code > summary { width: fit-content; color: var(--ex-dim); font: var(--ex-text-13); cursor: pointer; }
   .code > pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; border: 1px solid var(--ex-line); border-radius: var(--ex-radius); font: var(--ex-text-13); font-family: var(--ex-mono); word-break: normal; overflow-wrap: normal; }
   .swatch { display: inline-block; width: 40px; height: 20px; border: 1px solid var(--ex-line-strong); border-radius: var(--ex-radius); vertical-align: middle; }
+  .demo > .ex-dock { position: static; display: grid; max-width: 390px; border: 1px solid var(--ex-line); border-radius: var(--ex-radius); } /* 넓은 화면에서도 보이게 */
   .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
   .icons li { display: flex; align-items: center; gap: 8px; font: var(--ex-text-13); }
 </style>
@@ -195,6 +196,16 @@
           <hr>
           <button data-variant="danger">삭제</button>
         </div>
+      </div>
+      <p class="ex-dim" style="margin-top: 24px">화면이 6개 이상이면 휴대폰에서는 아래쪽 메뉴 <code class="ex-code">ex-dock</code>을 씁니다.</p>
+      <div class="demo">
+        <nav class="ex-dock" aria-label="아래쪽 메뉴 예시" data-demo-nav>
+          <a href="#menu" aria-current="page"><span class="ex-icon ex-icon-home" aria-hidden="true"></span><span>홈</span></a>
+          <a href="#menu"><span class="ex-icon ex-icon-clipboard" aria-hidden="true"></span><span>대여</span><span class="ex-count" aria-label="확인할 대여 3건">3</span></a>
+          <a href="#menu"><span class="ex-icon ex-icon-archive" aria-hidden="true"></span><span>장비</span></a>
+          <a href="#menu"><span class="ex-icon ex-icon-people" aria-hidden="true"></span><span>빌린 사람</span></a>
+          <button type="button" aria-haspopup="dialog"><span class="ex-icon ex-icon-more-horizontal" aria-hidden="true"></span><span>더보기</span></button>
+        </nav>
       </div>
     </section>
 
@@ -434,11 +445,11 @@
     document.getElementById('icons').append(item)
   }
 
-  document.querySelector('[data-demo-nav]').addEventListener('click', (event) => {
+  for (const nav of document.querySelectorAll('[data-demo-nav]')) nav.addEventListener('click', (event) => {
     const link = event.target.closest('a')
     if (!link) return
     event.preventDefault()
-    for (const other of event.currentTarget.children) other.removeAttribute('aria-current')
+    for (const other of nav.children) other.removeAttribute('aria-current')
     link.setAttribute('aria-current', 'page')
   })
   document.querySelector('#list .ex-list').addEventListener('click', (event) => {
