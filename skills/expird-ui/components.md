@@ -24,7 +24,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 ```
 
 - `input`, `textarea`, `select` 모두 `ex-input`. 여러 개는 `ex-form`으로 감싸면 두 열이 되고, `data-wide`인 칸은 한 줄을 다 쓴다.
-- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다. 불러오기: bundler는 `import { setError } from 'expird-ui'`, 정적 HTML은 `<script type="module">` 안에서 `import { setError } from 'https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.2.0/expird-ui.js'`.
+- 오류는 `aria-invalid="true"`와 `<p class="ex-error">`. 정적 화면에서는 `setError(input, '이름을 입력하세요.')`가 둘을 함께 처리하고, 빈 글자를 주면 지운다. 불러오기: bundler는 `import { setError } from 'expird-ui'`, 정적 HTML은 `<script type="module">` 안에서 `import { setError } from 'https://cdn.jsdelivr.net/gh/expird9285/expird-ui@v0.3.0/expird-ui.js'`.
 - 선택지가 5개 이하면 선택 상자 대신 라디오로 모두 보여 준다.
 
 ## 4. 체크·스위치
@@ -53,6 +53,26 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 
 - 화면 이동: `<nav class="ex-nav" aria-label="주 메뉴"><a aria-current="page">…</a></nav>`. 개수는 `<span class="ex-count" aria-label="확인할 대여 2건">2</span>`.
 - 동작 모음: 버튼의 `popovertarget="id"`와 `<div class="ex-menu" id="id" popover>`. 위치, 화살표 이동, 고른 뒤 닫기가 들어 있다. 위험한 동작은 `<hr>` 아래에 `data-variant="danger"`로 둔다.
+- 좁은 화면에서 `ex-nav`와 `ex-tabs`가 옆으로 넘치면 가려진 쪽이 흐려지고 화살표가 저절로 생긴다(0.3.0부터). 배경이 `--ex-bg`가 아닌 곳에 두면 감싼 요소에 `--ex-ground`로 그 배경색을 알려 준다.
+- 화면이 6개 이상이면 아래쪽 메뉴 `ex-dock`을 더한다(0.3.0부터). `ex-app` 바로 안, `ex-main` 뒤에 둔다. 820px보다 좁을 때만 보이고, 그때 위쪽 `ex-nav`는 숨는다.
+
+```html
+<nav class="ex-dock" aria-label="주요 화면">
+  <a href="/" aria-current="page"><span class="ex-icon ex-icon-home" aria-hidden="true"></span><span>홈</span></a>
+  <a href="/loans"><span class="ex-icon ex-icon-clipboard" aria-hidden="true"></span><span>대여</span><span class="ex-count" aria-label="확인할 대여 2건">2</span></a>
+  <button type="button" data-open="all-menu" aria-haspopup="dialog"><span class="ex-icon ex-icon-more-horizontal" aria-hidden="true"></span><span>더보기</span></button>
+</nav>
+<dialog class="ex-dialog" id="all-menu" aria-labelledby="all-menu-title">
+  <div class="ex-head">
+    <h2 class="ex-heading" id="all-menu-title">메뉴</h2>
+    <button type="button" class="ex-button" data-variant="quiet" data-icon-only data-close aria-label="닫기"><span class="ex-icon ex-icon-dismiss" aria-hidden="true"></span></button>
+  </div>
+  <nav class="ex-nav" aria-label="모든 메뉴"><a href="/" aria-current="page" data-close>홈</a>…</nav>
+</dialog>
+```
+
+- `ex-dock`에는 자주 쓰는 화면 4개까지와 "더보기"를 둔다. 글자는 아이콘 다음에 `span`으로 감싼다. 지금 화면이 "더보기" 안에 있으면 그 버튼에 `aria-current="true"`를 붙이고 글자를 화면 이름으로 바꾼다.
+- 주소의 `#`만 바뀌는 서비스에서는 "모든 메뉴"의 링크에 `data-close`를 붙여 고른 뒤 닫히게 한다.
 
 ## 7. 목록
 
@@ -79,7 +99,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 
 ## 9. 항목 격자
 
-`<ul class="ex-grid"><li><a class="ex-item">` 안에 `ex-item-media`(이미지), `ex-item-name`, `ex-item-meta` 순서로 둔다.
+`<ul class="ex-grid"><li><a class="ex-item">` 안에 `ex-item-media`(이미지), `ex-item-name`, `ex-item-meta` 순서로 둔다. 휴대폰에서도 두 칸이 된다(0.3.0부터).
 
 ## 10. 대화상자
 
@@ -168,9 +188,9 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 
 ## 틀과 글자
 
-- 도구 화면: `ex-app` > `ex-side`(`ex-brand`, `ex-nav`) + `main.ex-main`. 820px보다 좁으면 메뉴가 위로 올라간다.
+- 도구 화면: `ex-app` > `ex-side`(`ex-brand`, `ex-nav`) + `main.ex-main`. 820px보다 좁으면 메뉴가 위로 올라간다. 화면이 많으면 `ex-dock`을 쓴다.
 - `ex-head`: 왼쪽 제목과 오른쪽 버튼. `ex-section`: 구역. `ex-toolbar`: 검색과 거르기 한 줄. `ex-savebar`: 바닥에 붙는 저장 줄. `ex-facts`: `dl`로 쓰는 이름과 값. 이름과 값을 `div`로 묶어도 된다.
 - 짧은 수치 2~5개를 한 줄에 놓으려면 `<dl class="ex-facts" data-inline>`(0.2.0부터). 이때는 `<div><dt>메모리</dt><dd>6.8 / 12.0 GB</dd></div>`처럼 꼭 묶는다.
 - `ex-facts`, `ex-tabs`, `ex-status` 아래에는 여백이 들어 있으므로 서비스 CSS에서 더하지 않는다(0.2.0부터).
 - 글자: `ex-display`, `ex-title`, `ex-heading`, `ex-prose`, `ex-dim`, `ex-num`(숫자 자릿수 맞춤), `ex-code`, `ex-sr`(화면낭독기만)
-- 테마를 고정하려면 `<html data-theme="dark">`, 밀도는 `data-density="regular"`. 일부 영역에만 붙여도 된다.
+- 테마를 고정하려면 `<html data-theme="dark">`, 밀도는 `data-density="regular"`. 일부 영역에만 붙여도 된다. `data-theme`을 붙인 영역은 바탕과 글자색도 함께 바뀐다(0.3.0부터).

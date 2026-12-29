@@ -52,6 +52,8 @@
 
   /* 밀도: 기본은 촘촘함(32px). data-density="regular"면 보통(40px). */
   --ex-control: 32px;
+  /* 좁은 화면 아래쪽 메뉴(ex-dock)의 높이 */
+  --ex-dock: 3.5rem;
 
   /* 움직임: 조작에 대한 반응에만 쓴다. */
   --ex-fast: 0.15s;

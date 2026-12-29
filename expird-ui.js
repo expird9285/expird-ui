@@ -1,4 +1,4 @@
-// expird-ui 0.2.0 — https://github.com/expird9285/expird-ui
+// expird-ui 0.3.0 — https://github.com/expird9285/expird-ui
 // 불러오기만 하면 동작한다. 차트·날짜 선택·파일 업로드, 그리고 탭·메뉴·대화상자의 조작을 맡는다.
 import { accepts, addDays, addMonths, daysInMonth, fileSize, niceTicks, parseDate, parseNumber, weekday } from './logic.js'
 
@@ -112,23 +112,66 @@ function reveal(item) {
   const box = item.parentElement
   if (!box?.matches('.ex-nav, .ex-tabs') || box.scrollWidth <= box.clientWidth) return
   const [a, b] = [item.getBoundingClientRect(), box.getBoundingClientRect()]
-  if (a.left < b.left) box.scrollLeft += a.left - b.left - 16
-  else if (a.right > b.right) box.scrollLeft += a.right - b.right + 16
+  // 56px: 가장자리의 흐린 부분과 화살표에 가리지 않는 자리.
+  if (box.scrollLeft > 0 && a.left < b.left + 56) box.scrollLeft += a.left - b.left - 56
+  else if (a.right > b.right - 56) box.scrollLeft += a.right - b.right + 56
 }
+
+/** 옆으로 가려진 항목이 있으면 data-more로 알린다. 값은 가려진 쪽(start, end, both)이다. */
+function markMore(box) {
+  const rest = box.scrollWidth - box.clientWidth
+  const start = box.scrollLeft > 1
+  const end = box.scrollLeft < rest - 1
+  const more = start && end ? 'both' : start ? 'start' : end ? 'end' : ''
+  if ((box.dataset.more ?? '') === more) return
+  if (more) box.dataset.more = more
+  else delete box.dataset.more
+}
+const bars = '.ex-nav, .ex-tabs'
+const watched = new WeakSet()
+const barSizes = new ResizeObserver((entries) => entries.forEach((e) => markMore(e.target)))
+function watchBar(box) {
+  if (watched.has(box)) markMore(box)
+  else {
+    watched.add(box)
+    barSizes.observe(box)
+  }
+}
+const watchBars = (root) => root.querySelectorAll(bars).forEach(watchBar)
+document.addEventListener('scroll', (event) => {
+  if (event.target instanceof Element && event.target.matches(bars)) markMore(event.target)
+}, { capture: true, passive: true })
+document.addEventListener('click', (event) => {
+  // 화살표는 ::before라서 메뉴 자신이 눌린 것으로 온다.
+  if (!(event.target instanceof Element) || !event.target.matches(':is(.ex-nav, .ex-tabs)[data-more]')) return
+  const box = event.target
+  const { left, width } = box.getBoundingClientRect()
+  const forward = box.dataset.more === 'end' || (box.dataset.more === 'both' && event.clientX > left + width / 2)
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  box.scrollBy({ left: box.clientWidth * (forward ? 0.6 : -0.6), behavior: smooth ? 'smooth' : 'auto' })
+})
+// 글꼴이 늦게 오면 너비가 달라진다.
+document.fonts?.addEventListener('loadingdone', () => watchBars(document))
 const current = ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"])'
 const revealIn = (root) => root.querySelectorAll(`:is(.ex-nav, .ex-tabs) > ${current}`).forEach(reveal)
 new MutationObserver((records) => {
   for (const { type, target, addedNodes } of records) {
     if (type === 'attributes') {
       if (target.matches(current)) reveal(target)
-    } else for (const node of addedNodes) {
+      continue
+    }
+    if (target instanceof Element && target.matches(bars)) watchBar(target)
+    for (const node of addedNodes) {
       if (!(node instanceof Element)) continue
+      if (node.matches(bars)) watchBar(node)
+      watchBars(node)
       if (node.matches(current)) reveal(node)
       revealIn(node)
     }
   }
 }).observe(document.documentElement, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected'] })
 window.addEventListener('resize', () => revealIn(document))
+watchBars(document)
 revealIn(document)
 
 // CSS anchor positioning이 없는 브라우저에서만 메뉴 위치를 계산한다.
