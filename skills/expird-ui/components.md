@@ -53,7 +53,7 @@ React에서도 같은 class와 속성을 쓴다(`class` → `className`, `for` �
 
 - 화면 이동: `<nav class="ex-nav" aria-label="주 메뉴"><a aria-current="page">…</a></nav>`. 개수는 `<span class="ex-count" aria-label="확인할 대여 2건">2</span>`.
 - 동작 모음: 버튼의 `popovertarget="id"`와 `<div class="ex-menu" id="id" popover>`. 위치, 화살표 이동, 고른 뒤 닫기가 들어 있다. 위험한 동작은 `<hr>` 아래에 `data-variant="danger"`로 둔다.
-- 좁은 화면에서 `ex-nav`와 `ex-tabs`가 옆으로 넘치면 가려진 쪽에 화살표가 저절로 생긴다(0.3.0부터). 배경이 `--ex-bg`가 아닌 곳에 두면 감싼 요소에 `--ex-ground`로 그 배경색을 알려 준다.
+- 좁은 화면에서 `ex-nav`와 `ex-tabs`가 옆으로 넘치면 가려진 쪽이 흐려지고 화살표가 저절로 생긴다(0.3.0부터). 배경이 `--ex-bg`가 아닌 곳에 두면 감싼 요소에 `--ex-ground`로 그 배경색을 알려 준다.
 - 화면이 6개 이상이면 아래쪽 메뉴 `ex-dock`을 더한다(0.3.0부터). `ex-app` 바로 안, `ex-main` 뒤에 둔다. 820px보다 좁을 때만 보이고, 그때 위쪽 `ex-nav`는 숨는다.
 
 ```html

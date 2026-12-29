@@ -164,13 +164,19 @@ select.ex-input option { background: var(--ex-overlay); color: var(--ex-text); }
     transition: inset var(--ex-move) var(--ex-ease);
   }
 }
-/* 옆으로 넘치면 expird-ui.js가 data-more를 붙인다. 가려진 쪽에 화살표를 두고, 누르면 그쪽으로 넘어간다. */
-:is(.ex-nav, .ex-tabs)[data-more] { scroll-padding-inline: 32px; }
+/* 옆으로 넘치면 expird-ui.js가 data-more(start, end, both)를 붙인다. 가려진 쪽을 흐리고 화살표를 둔다. 누르면 그쪽으로 넘어간다. */
+:is(.ex-nav, .ex-tabs)[data-more] { scroll-padding-inline: 56px; }
+/* 양쪽을 한 번에 그리고 clip-path로 가려진 쪽만 남긴다. 잘린 부분은 눌리지 않는다. ::after는 고른 항목의 배경이 쓴다. */
 :is(.ex-nav, .ex-tabs)[data-more]::before {
-  content: ""; position: sticky; z-index: 1; right: 0; order: 1; flex: none; width: 28px; margin-left: -30px; cursor: pointer;
-  background: var(--ex-ground, var(--ex-bg)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2385858c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 5 5 5-5 5'/%3E%3C/svg%3E") center / 20px no-repeat;
+  content: ""; position: sticky; z-index: 1; left: 0; order: -1; flex: none; width: 100%; margin-right: calc(-100% - 2px); cursor: pointer;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2385858c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 5-5 5 5 5'/%3E%3C/svg%3E") left 4px center / 20px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2385858c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 5 5 5-5 5'/%3E%3C/svg%3E") right 4px center / 20px no-repeat,
+    linear-gradient(to right, var(--ex-ground, var(--ex-bg)) 24px, transparent 56px calc(100% - 56px), var(--ex-ground, var(--ex-bg)) calc(100% - 24px)); /* ex-allow: 가려진 항목이 있다는 표시 */
+  clip-path: polygon(0 0, 56px 0, 56px 100%, calc(100% - 56px) 100%, calc(100% - 56px) 0, 100% 0, 100% 100%, 0 100%);
 }
-:is(.ex-nav, .ex-tabs)[data-more="start"]::before { right: calc(100% - 28px); transform: scaleX(-1); }
+:is(.ex-nav, .ex-tabs)[data-more="end"]::before { clip-path: inset(0 0 0 calc(100% - 56px)); }
+:is(.ex-nav, .ex-tabs)[data-more="start"]::before { clip-path: inset(0 calc(100% - 56px) 0 0); }
 
 /* 개수. 오류가 아니므로 흑백이다. */
 .ex-count {
@@ -453,6 +459,7 @@ ex-upload[data-over] .ex-upload-zone { border-style: solid; border-color: var(--
 /* 윈도우 고대비 모드 */
 @media (forced-colors: active) {
   .ex-icon, .ex-sort::after { forced-color-adjust: none; background: CanvasText; }
+  :is(.ex-nav, .ex-tabs)[data-more] { --ex-ground: Canvas; }
   .ex-check > input { appearance: auto; }
   .ex-check > input::before { display: none; }
   .ex-switch > input:checked { forced-color-adjust: none; background: Highlight; }

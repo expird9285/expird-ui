@@ -112,15 +112,17 @@ function reveal(item) {
   const box = item.parentElement
   if (!box?.matches('.ex-nav, .ex-tabs') || box.scrollWidth <= box.clientWidth) return
   const [a, b] = [item.getBoundingClientRect(), box.getBoundingClientRect()]
-  // 36px: 가장자리의 화살표(28px)에 가리지 않는 자리.
-  if (a.left < b.left) box.scrollLeft += a.left - b.left - 36
-  else if (a.right > b.right - 28) box.scrollLeft += a.right - b.right + 36
+  // 56px: 가장자리의 흐린 부분과 화살표에 가리지 않는 자리.
+  if (box.scrollLeft > 0 && a.left < b.left + 56) box.scrollLeft += a.left - b.left - 56
+  else if (a.right > b.right - 56) box.scrollLeft += a.right - b.right + 56
 }
 
-/** 옆으로 가려진 항목이 있으면 data-more로 알린다. 오른쪽을 먼저, 끝까지 넘겼으면 왼쪽을 가리킨다. */
+/** 옆으로 가려진 항목이 있으면 data-more로 알린다. 값은 가려진 쪽(start, end, both)이다. */
 function markMore(box) {
   const rest = box.scrollWidth - box.clientWidth
-  const more = rest <= 1 ? '' : box.scrollLeft < rest - 1 ? 'end' : 'start'
+  const start = box.scrollLeft > 1
+  const end = box.scrollLeft < rest - 1
+  const more = start && end ? 'both' : start ? 'start' : end ? 'end' : ''
   if ((box.dataset.more ?? '') === more) return
   if (more) box.dataset.more = more
   else delete box.dataset.more
@@ -143,8 +145,10 @@ document.addEventListener('click', (event) => {
   // 화살표는 ::before라서 메뉴 자신이 눌린 것으로 온다.
   if (!(event.target instanceof Element) || !event.target.matches(':is(.ex-nav, .ex-tabs)[data-more]')) return
   const box = event.target
+  const { left, width } = box.getBoundingClientRect()
+  const forward = box.dataset.more === 'end' || (box.dataset.more === 'both' && event.clientX > left + width / 2)
   const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  box.scrollBy({ left: box.clientWidth * (box.dataset.more === 'end' ? 0.7 : -0.7), behavior: smooth ? 'smooth' : 'auto' })
+  box.scrollBy({ left: box.clientWidth * (forward ? 0.6 : -0.6), behavior: smooth ? 'smooth' : 'auto' })
 })
 // 글꼴이 늦게 오면 너비가 달라진다.
 document.fonts?.addEventListener('loadingdone', () => watchBars(document))
